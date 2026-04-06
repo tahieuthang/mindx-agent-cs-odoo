@@ -57,7 +57,7 @@ export async function executeKw(model: string, method: string, args: any[]): Pro
  * Load template file content from the template/ directory.
  */
 export function loadTemplate(filePath: string): string {
-  const base = path.resolve(__dirname, "../template");
+  const base = path.resolve(__dirname, "../../template");
   const candidates = [path.join(base, filePath), path.join(base, `${filePath}.html`)];
   const templateFilePath = candidates.find((p) => fs.existsSync(p));
   if (!templateFilePath) throw new Error(`Template not found: ${filePath} or ${filePath}.html`);

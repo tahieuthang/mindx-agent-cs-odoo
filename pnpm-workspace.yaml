@@ -1,3 +1,4 @@
 packages:
   - 'allocation-cli'
   - 'odoo-auto-cli'
+  - 'api-server'

@@ -155,7 +155,7 @@ export function buildAllocations(
     let amount: number;
     const isLastItem = index === productItemIds.length - 1;
 
-    if (payment.status === "CANCELLED" || payment.status === "canceled" || payment.status === "Denied") {
+    if (payment.status === "CANCELLED" || payment.status === "canceled" || payment.status === "denied" || payment.status === "DENIED") {
       amount = 0;
     } else if (productItemIds.length === 1) {
       amount = payment.amount;
@@ -254,7 +254,7 @@ export async function updatePayment(
 
   const payload = { leadId, paymentId: payment.id, paymentAllocations };
 
-  const statusLabel = payment.status === "CANCELLED" || payment.status === "canceled" ? ` [CANCELLED → amount=0]` : "";
+  const statusLabel = payment.status === "CANCELLED" || payment.status === "canceled" || payment.status === "denied" || payment.status === "DENIED" ? ` [CANCELLED OR DENIED → amount=0]` : "";
   onProgress?.(`[Payment ${index + 1}/${total}] id=${payment.id}, amount=${payment.amount}, isLastPayment=${isLastPayment}${statusLabel} (API: ${crmVersion})`);
 
   if (isDryRun) {
