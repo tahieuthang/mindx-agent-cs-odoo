@@ -3,6 +3,7 @@ import fs from 'fs';
 import { crawlTicket } from '../tools/odoo.js';
 import { allocatePayments } from '../tools/allocation.js';
 import { replyTicket } from '../tools/reply.js';
+import { logTicketStatus, TicketStatus } from '../tools/logger.js';
 import { getTools, getTemplateDescriptions } from './tool-definitions.js';
 
 import dotenv from 'dotenv';
@@ -113,6 +114,9 @@ Extracted CRM ID: ${ticketInfo.crmId || "None found"}`;
             resultStr = JSON.stringify(result);
           } else if (toolName === "reply_ticket") {
             const result = await replyTicket(args.ticket_id, args.template_name);
+            resultStr = JSON.stringify(result);
+          } else if (toolName === "log_ticket_status") {
+            const result = await logTicketStatus(args.ticket_id, ticketInfo.name, args.status as TicketStatus, args.summary, ticketInfo);
             resultStr = JSON.stringify(result);
           } else {
             resultStr = JSON.stringify({ error: "Unknown tool" });

@@ -48,10 +48,29 @@ export function getTools(): OpenAI.Chat.ChatCompletionTool[] {
           required: ["ticket_id", "template_name"]
         }
       }
+    },
+    {
+      type: "function",
+      function: {
+        name: "log_ticket_status",
+        description: "ALWAYS call this tool at the very end to record the final outcome of the ticket into the logging system.",
+        parameters: {
+          type: "object",
+          properties: {
+            ticket_id: { type: "number", description: "Odoo Helpdesk ticket ID." },
+            status: { 
+              type: "string", 
+              enum: ["pending", "classified", "completed"],
+              description: "Final outcome. USE 'pending' if issue is unknown. USE 'classified' if issue is known but you lack info like CRM ID so no action or mail was sent. USE 'completed' if issue was fully resolved and mail was successfully sent."
+             },
+            summary: { type: "string", description: "A brief 1-sentence summary of what happened and why." }
+          },
+          required: ["ticket_id", "status", "summary"]
+        }
+      }
     }
   ];
 }
-
 export function getTemplateDescriptions(): string {
   const templateDescPath = path.resolve(__dirname, '../../../template/.template-description.json');
   try {
