@@ -16,6 +16,7 @@ export const TicketState = Annotation.Root({
   payload: Annotation<Record<string, unknown>>,
   isApproved: Annotation<boolean>,
   result: Annotation<string>,
+  agentSummary: Annotation<string>,
 });
 
 export type TicketStateType = typeof TicketState.State;

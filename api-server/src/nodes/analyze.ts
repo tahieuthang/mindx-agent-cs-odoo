@@ -26,7 +26,8 @@ ${RUNBOOK}
 ${TEMPLATE_DESCRIPTIONS}
 
 Analyze the ticket and decide BOTH whether allocation is needed AND which template to send.
-Output JSON only following the schema in the runbook.`;
+Also provide a short 1-2 sentence "summary" of the ticket issue and context.
+Output JSON only following the schema in the runbook, with an added "summary" string field.`;
 
 export async function analyzeNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
   console.log(`\n[Analyze ${state.ticketId}] Classifying ticket #${state.ticketId}…`);
@@ -74,5 +75,6 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
     confidence: parsed.confidence || 0,
     payload,
     isApproved: false,
+    agentSummary: parsed.summary || "AI could not generate a summary.",
   };
 }

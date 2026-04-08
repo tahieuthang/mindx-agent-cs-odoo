@@ -20,10 +20,18 @@ export function createWebhookRouter(graph: Graph): Router {
    * interrupts (pauses) and persists state to MongoDB.
    */
   router.post("/odoo", (req, res) => {
-    const ticketId: number | undefined = req.body?.ticket_id;
+    // extract ID
+    let rawId = req.body?.ticket_id || req.body?.id || req.body?._id;
 
-    if (!ticketId || typeof ticketId !== "number") {
-      res.status(400).json({ error: "Missing or invalid ticket_id (must be a number)" });
+    if (!rawId && Array.isArray(req.body) && req.body.length > 0) {
+      rawId = req.body[0].ticket_id || req.body[0].id || req.body[0]._id;
+    }
+
+    const ticketId = Number(rawId);
+
+    if (!rawId || isNaN(ticketId)) {
+      console.log(`[Webhook] Unrecognized payload:`, JSON.stringify(req.body, null, 2));
+      res.status(400).json({ error: "Missing or invalid ticket id in payload" });
       return;
     }
 

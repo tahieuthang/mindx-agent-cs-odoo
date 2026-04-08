@@ -7,6 +7,7 @@ import { autoAllocationNode } from "./nodes/autoAllocation.js";
 import { reviewNode } from "./nodes/review.js";
 import { executeNode } from "./nodes/execute.js";
 import { changeStageNode } from "./nodes/changeStage.js";
+import { notifySlackNode } from "./nodes/notifySlack.js";
 
 export async function buildGraph() {
   const checkpointer = await getCheckpointer();
@@ -15,13 +16,24 @@ export async function buildGraph() {
     .addNode("crawl", crawlNode)
     .addNode("analyze", analyzeNode)
     .addNode("auto_allocation", autoAllocationNode)
+    .addNode("notify_slack", notifySlackNode)
     .addNode("review", reviewNode)
     .addNode("execute", executeNode)
     .addNode("change_stage", changeStageNode)
     .addEdge(START, "crawl")
     .addEdge("crawl", "analyze")
-    .addEdge("analyze", "auto_allocation")
-    .addEdge("auto_allocation", "review")
+    .addConditionalEdges("analyze", (state) => {
+      if (state.confidence < 70 || !state.templateName) {
+        console.log(`\n[Graph ${state.ticketId}] Early exit: Confidence=${state.confidence}%, Template=${state.templateName}`);
+        return "end";
+      }
+      return "auto_allocation";
+    }, {
+      end: END,
+      auto_allocation: "auto_allocation",
+    })
+    .addEdge("auto_allocation", "notify_slack")
+    .addEdge("notify_slack", "review")
     .addEdge("review", "execute")
     .addEdge("execute", "change_stage")
     .addEdge("change_stage", END);

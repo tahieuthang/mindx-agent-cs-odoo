@@ -5,6 +5,7 @@
   "private": true,
   "packageManager": "pnpm@10.31.0",
   "scripts": {
+    "build": "pnpm -r run build",
     "allocation": "tsx allocation-cli/src/index.ts",
     "odoo": "tsx odoo-auto-cli/src/index.ts",
     "api": "tsx api-server/src/index.ts"

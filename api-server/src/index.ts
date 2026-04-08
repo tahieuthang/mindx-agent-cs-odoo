@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import { buildGraph } from "./graph.js";
 import { createWebhookRouter } from "./routes/webhook.js";
 import { createApproveRouter } from "./routes/approve.js";
+import { createSlackRouter } from "./routes/slack.js";
 import { closeCheckpointer } from "./checkpointer.js";
 import { ticketQueue } from "./queue.js";
 
@@ -22,6 +23,7 @@ async function main() {
   // Create Express app
   const app = express();
   app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
 
   // Health check
   app.get("/health", (_req, res) => {
@@ -37,12 +39,14 @@ async function main() {
   // Mount routes
   app.use("/api/webhook", createWebhookRouter(graph));
   app.use("/api/webhook", createApproveRouter(graph));
+  app.use("/api/webhook", createSlackRouter(graph));
 
   // Start listening
   app.listen(PORT, () => {
     console.log(`\n API Server running on http://localhost:${PORT}`);
     console.log(`   POST /api/webhook/odoo     — receive Odoo webhooks`);
-    console.log(`   POST /api/webhook/approve   — approve/reject tickets`);
+    console.log(`   POST /api/webhook/approve   — approve/reject tickets via CLI`);
+    console.log(`   POST /api/webhook/slack-interactivity — approve/reject via Slack`);
     console.log(`   GET  /health                — health check\n`);
   });
 
