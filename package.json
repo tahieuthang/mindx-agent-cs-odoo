@@ -8,10 +8,20 @@
     "build": "pnpm -r run build",
     "allocation": "tsx allocation-cli/src/index.ts",
     "odoo": "tsx odoo-auto-cli/src/index.ts",
-    "api": "tsx api-server/src/index.ts"
+    "api": "tsx api-server/src/index.ts",
+    "test": "jest --runInBand",
+    "test:ci": "jest --ci --coverage --runInBand"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/preset-env": "^7.29.2",
+    "@babel/preset-typescript": "^7.28.5",
+    "@types/jest": "^29.5.14",
     "@types/node": "^25.4.0",
+    "babel-jest": "^29.7.0",
+    "babel-plugin-transform-import-meta": "^2.3.3",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.9",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

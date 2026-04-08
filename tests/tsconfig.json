@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "target": "esnext",
+    "types": ["jest", "node"],
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "allocation-cli/src/lib/allocation.js": ["../allocation-cli/src/lib/allocation.ts"],
+      "odoo-auto-cli/src/helpers.js": ["../odoo-auto-cli/src/helpers.ts"]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "../api-server/src/**/*.ts",
+    "../allocation-cli/src/**/*.ts",
+    "../odoo-auto-cli/src/**/*.ts"
+  ]
+}
