@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "type": "module",
+  "exports": {
+    "./src/helpers.js": "./src/helpers.ts"
+  },
   "scripts": {
     "build": "tsc",
     "start": "tsx src/index.ts"

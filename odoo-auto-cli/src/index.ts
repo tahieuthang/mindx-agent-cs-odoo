@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import { connectOdoo } from './helpers.js';
 import { register as registerCrawlTicket } from './commands/crawl-ticket.js';
 import { register as registerReplyTicket } from './commands/reply-ticket.js';
+import { register as registerResolveTicket } from './commands/resolve-ticket.js';
 
 const program = new Command();
 program
@@ -12,6 +13,7 @@ program
 // Register subcommands
 registerCrawlTicket(program);
 registerReplyTicket(program);
+registerResolveTicket(program);
 
 // Hook: connect to Odoo before any command runs
 program.hook('preAction', async () => {

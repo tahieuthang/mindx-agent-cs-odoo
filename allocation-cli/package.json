@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "type": "module",
+  "exports": {
+    "./src/lib/allocation.js": "./src/lib/allocation.ts"
+  },
   "scripts": {
     "build": "tsc",
     "v2-all": "tsx src/index.ts"

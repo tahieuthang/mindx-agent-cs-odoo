@@ -1,0 +1,21 @@
+import { Annotation } from "@langchain/langgraph";
+
+export const TicketState = Annotation.Root({
+  ticketId: Annotation<number>,
+  ticketName: Annotation<string>,
+  content: Annotation<string>,
+  crmId: Annotation<string | null>,
+  
+  /** Whether the AI decided allocation must run */
+  needsAllocation: Annotation<boolean>,
+  
+  /** Template file name to use (empty string if no reply needed) */
+  templateName: Annotation<string>,
+  
+  confidence: Annotation<number>,
+  payload: Annotation<Record<string, unknown>>,
+  isApproved: Annotation<boolean>,
+  result: Annotation<string>,
+});
+
+export type TicketStateType = typeof TicketState.State;

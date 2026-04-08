@@ -3,12 +3,9 @@
 // No CLI dependencies — safe to import from other packages.
 
 import axios from "axios";
-import path from "path";
-import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.join(__dirname, "../../../.env") });
+dotenv.config();
 
 const CRM_TOKEN = process.env.CRM_TOKEN || "";
 const GRAPHQL_ENDPOINT_V2 = "https://gate-way.mindx.edu.vn/crm-api/graphql";
