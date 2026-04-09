@@ -1,10 +1,16 @@
-const mockInvoke = jest.fn();
+import { vi, describe, beforeEach, it, expect } from "vitest";
 
-jest.mock("@langchain/openai", () => ({
-  ChatOpenAI: jest.fn().mockImplementation(() => ({
-    invoke: mockInvoke,
-  })),
+const { mockInvoke } = vi.hoisted(() => ({
+  mockInvoke: vi.fn(),
 }));
+
+vi.mock("@langchain/openai", () => {
+  return {
+    ChatOpenAI: class {
+      invoke = mockInvoke;
+    }
+  };
+});
 
 describe("analyzeNode", () => {
   beforeEach(() => {

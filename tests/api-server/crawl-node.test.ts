@@ -1,19 +1,19 @@
 import { crawlNode } from "../../api-server/src/nodes/crawl.js";
 import { executeKw, extractCrmId, stripHtml } from "odoo-auto-cli/src/helpers.js";
 
-jest.mock("odoo-auto-cli/src/helpers.js", () => ({
-  executeKw: jest.fn(),
-  extractCrmId: jest.fn(),
-  stripHtml: jest.fn(),
+vi.mock("odoo-auto-cli/src/helpers.js", () => ({
+  executeKw: vi.fn(),
+  extractCrmId: vi.fn(),
+  stripHtml: vi.fn(),
 }));
 
-const executeKwMock = executeKw as jest.MockedFunction<typeof executeKw>;
-const extractCrmIdMock = extractCrmId as jest.MockedFunction<typeof extractCrmId>;
-const stripHtmlMock = stripHtml as jest.MockedFunction<typeof stripHtml>;
+const executeKwMock = vi.mocked(executeKw);
+const extractCrmIdMock = vi.mocked(extractCrmId);
+const stripHtmlMock = vi.mocked(stripHtml);
 
 describe("crawlNode", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("returns mapped ticket data", async () => {

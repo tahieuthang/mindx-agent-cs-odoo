@@ -3,7 +3,7 @@ import { fileURLToPath } from "url";
 
 const runbookPath = fileURLToPath(new URL("../../runbook-auto.md", import.meta.url));
 const templateDescPath = fileURLToPath(
-  new URL("../../../odoo-auto-cli/template/.template-description.json", import.meta.url),
+  new URL("../../../template/.template-description.json", import.meta.url),
 );
 
 function readPromptSources(): { runbook: string; templateDescriptions: string } {

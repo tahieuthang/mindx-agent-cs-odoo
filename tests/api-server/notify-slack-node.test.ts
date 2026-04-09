@@ -7,7 +7,7 @@ describe("notifySlackNode", () => {
   afterEach(() => {
     process.env = { ...originalEnv };
     global.fetch = originalFetch;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("skips when slack env is missing", async () => {
@@ -22,7 +22,7 @@ describe("notifySlackNode", () => {
   it("posts to slack when env is present", async () => {
     process.env.SLACK_BOT_TOKEN = "x";
     process.env.SLACK_CHANNEL_ID = "C1";
-    global.fetch = jest.fn().mockResolvedValue({
+    global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ ok: true }),
     } as any);
@@ -40,7 +40,7 @@ describe("notifySlackNode", () => {
   it("handles fetch exception safely", async () => {
     process.env.SLACK_BOT_TOKEN = "x";
     process.env.SLACK_CHANNEL_ID = "C1";
-    global.fetch = jest.fn().mockRejectedValue(new Error("network"));
+    global.fetch = vi.fn().mockRejectedValue(new Error("network"));
 
     const result = await notifySlackNode({ ticketId: 3, templateName: "t" } as any);
 

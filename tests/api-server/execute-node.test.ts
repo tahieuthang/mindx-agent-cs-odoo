@@ -1,17 +1,17 @@
 import { executeNode } from "../../api-server/src/nodes/execute.js";
 import { executeKw, loadTemplate } from "odoo-auto-cli/src/helpers.js";
 
-jest.mock("odoo-auto-cli/src/helpers.js", () => ({
-  executeKw: jest.fn(),
-  loadTemplate: jest.fn(),
+vi.mock("odoo-auto-cli/src/helpers.js", () => ({
+  executeKw: vi.fn(),
+  loadTemplate: vi.fn(),
 }));
 
-const executeKwMock = executeKw as jest.MockedFunction<typeof executeKw>;
-const loadTemplateMock = loadTemplate as jest.MockedFunction<typeof loadTemplate>;
+const executeKwMock = vi.mocked(executeKw);
+const loadTemplateMock = vi.mocked(loadTemplate);
 
 describe("executeNode", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("skips when template is empty", async () => {

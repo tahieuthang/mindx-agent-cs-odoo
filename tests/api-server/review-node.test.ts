@@ -1,14 +1,16 @@
+import { vi, describe, afterEach, it, expect } from "vitest";
 import { reviewNode } from "../../api-server/src/nodes/review.js";
+import { interrupt } from "@langchain/langgraph";
 
-jest.mock("@langchain/langgraph", () => ({
-  interrupt: jest.fn(),
+vi.mock("@langchain/langgraph", () => ({
+  interrupt: vi.fn(),
 }));
 
-const interruptMock = jest.requireMock("@langchain/langgraph").interrupt as jest.Mock;
+const interruptMock = vi.mocked(interrupt);
 
 describe("reviewNode", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("auto approves when no template is proposed", async () => {

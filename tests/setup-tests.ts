@@ -1,9 +1,9 @@
 beforeEach(() => {
-  jest.spyOn(console, "log").mockImplementation(() => {});
-  jest.spyOn(console, "warn").mockImplementation(() => {});
-  jest.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "log").mockImplementation(() => { });
+  vi.spyOn(console, "warn").mockImplementation(() => { });
+  vi.spyOn(console, "error").mockImplementation(() => { });
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });

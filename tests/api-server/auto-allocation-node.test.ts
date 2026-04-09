@@ -1,21 +1,21 @@
 import { autoAllocationNode } from "../../api-server/src/nodes/autoAllocation.js";
 import { readCrmToken, getOrder, resetPayment, updatePayment } from "allocation-cli/src/lib/allocation.js";
 
-jest.mock("allocation-cli/src/lib/allocation.js", () => ({
-  readCrmToken: jest.fn(),
-  getOrder: jest.fn(),
-  resetPayment: jest.fn(),
-  updatePayment: jest.fn(),
+vi.mock("allocation-cli/src/lib/allocation.js", () => ({
+  readCrmToken: vi.fn(),
+  getOrder: vi.fn(),
+  resetPayment: vi.fn(),
+  updatePayment: vi.fn(),
 }));
 
-const readCrmTokenMock = readCrmToken as jest.MockedFunction<typeof readCrmToken>;
-const getOrderMock = getOrder as jest.MockedFunction<typeof getOrder>;
-const resetPaymentMock = resetPayment as jest.MockedFunction<typeof resetPayment>;
-const updatePaymentMock = updatePayment as jest.MockedFunction<typeof updatePayment>;
+const readCrmTokenMock = vi.mocked(readCrmToken);
+const getOrderMock = vi.mocked(getOrder);
+const resetPaymentMock = vi.mocked(resetPayment);
+const updatePaymentMock = vi.mocked(updatePayment);
 
 describe("autoAllocationNode", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("skips when allocation is not needed", async () => {

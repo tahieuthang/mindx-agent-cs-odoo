@@ -1,15 +1,15 @@
 import { changeStageNode } from "../../api-server/src/nodes/changeStage.js";
 import { executeKw } from "odoo-auto-cli/src/helpers.js";
 
-jest.mock("odoo-auto-cli/src/helpers.js", () => ({
-  executeKw: jest.fn(),
+vi.mock("odoo-auto-cli/src/helpers.js", () => ({
+  executeKw: vi.fn(),
 }));
 
-const executeKwMock = executeKw as jest.MockedFunction<typeof executeKw>;
+const executeKwMock = vi.mocked(executeKw);
 
 describe("changeStageNode", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("skips when template is missing or not approved", async () => {
