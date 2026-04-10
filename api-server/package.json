@@ -1,23 +1,29 @@
 {
   "name": "api-server",
   "version": "1.0.0",
+  "description": "Express.js webhook server with LangGraph AI agent for Odoo ticket processing",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --ignore \"logs/**\" src/index.ts",
+    "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
-    "express": "^4.19.2",
-    "openai": "^4.52.0",
-    "dotenv": "^16.4.5",
-    "axios": "^1.7.2",
-    "odoo-xmlrpc": "^1.0.8"
+    "express": "^5.1.0",
+    "@langchain/langgraph": "^1.2.6",
+    "@langchain/langgraph-checkpoint-mongodb": "^1.2.0",
+    "@langchain/openai": "^1.4.2",
+    "@langchain/core": "^1.1.36",
+    "mongodb": "^6.12.0",
+    "p-queue": "^8.1.0",
+    "dotenv": "^17.3.1",
+    "odoo-auto-cli": "workspace:*",
+    "allocation-cli": "workspace:*"
   },
   "devDependencies": {
-    "@types/express": "^4.17.21",
-    "@types/node": "^20.14.9",
-    "tsx": "^4.15.7",
-    "typescript": "^5.5.2"
+    "@types/express": "^5.0.0"
   }
 }

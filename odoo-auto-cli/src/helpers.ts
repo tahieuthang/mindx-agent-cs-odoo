@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.env') });
+dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,15 +71,10 @@ export function loadTemplate(filePath: string): string {
 export function extractCrmId(description: string): string | null {
   if (!description) return null;
 
-  // Match encoded pattern: id=%22<hex>%22
-  const encodedMatch = description.match(/id=%22([a-f0-9]{24})%22/i);
-  if (encodedMatch) return encodedMatch[1] ?? null;
+  // Regex này hỗ trợ: id=ID, id="ID", hoặc id=%22ID%22
+  const match = description.match(/id=(?:%22|")?([a-f0-9]{24})(?:%22|")?/i);
 
-  // Match unencoded pattern: id="<hex>"
-  const unencodedMatch = description.match(/id="([a-f0-9]{24})"/i);
-  if (unencodedMatch) return unencodedMatch[1] ?? null;
-
-  return null;
+  return match?.[1] ?? null;
 }
 
 /**

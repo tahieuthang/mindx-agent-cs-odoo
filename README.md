@@ -1,91 +1,107 @@
-# MindX CRM Automation Workspace
+# MindX CRM Hybrid Agent
 
-This project is a monorepo containing automation CLI tools for processing and resolving tickets in the MindX CRM and Odoo Helpdesk.
+Monorepo for Odoo Helpdesk automation using LangGraph, Express, and CLI tools.
 
-## Projects
+## Project Structure
 
-- **[odoo-auto-cli](./odoo-auto-cli/)**: A command-line tool to crawl Odoo Helpdesk tickets, extract CRM Lead IDs, and automatically reply to tickets using pre-defined HTML templates.
-- **[allocation-cli](./allocation-cli/)**: A command-line tool to automatically resolve "allocation" issues for leads (e.g., student enrollment problems, tuition fee discrepancies) by resetting and re-assigning payments via the MindX CRM API.
+```text
+.
+├── api-server/         # Webhook API + LangGraph orchestration
+├── odoo-auto-cli/      # Odoo helper CLI commands
+├── allocation-cli/     # CRM allocation CLI commands
+├── tests/              # Jest test suites
+├── .env.example
+├── pnpm-workspace.yaml
+└── package.json
+```
+
+For detailed workflow and API behavior, see `api-server/README.md`.
 
 ## Requirements
 
-- Node.js (v20+ recommended)
-- `pnpm` (Workspace package manager)
+- Node.js 20+
+- pnpm 10+
+- MongoDB
+- OpenAI API key
+- Odoo credentials
+- CRM token
 
-## Setup
+## Environment Variables
 
-1. **Install dependencies**:
-   Run the following command at the root of the workspace to install dependencies for all sub-projects:
-   ```bash
-   pnpm install
-   ```
-
-2. **Environment Variables**:
-   
-   **For root `allocation-cli`**:
-   Create a `.env` file at the root of the workspace by copying `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-   Provide your CRM bearer token inside `.env`:
-   ```env
-   CRM-TOKEN="Bearer <Your Token>"
-   ```
-
-   **For `odoo-auto-cli`**:
-   Create a `.env` file in the `odoo-auto-cli` directory:
-   ```bash
-   touch odoo-auto-cli/.env
-   ```
-   Add your Odoo API credentials:
-   ```env
-   URL=https://<your-domain>.odoo.com
-   DB=<your-database>
-   USER_NAME=<your-email>
-   API_KEY=<your-api-key>
-   ```
-
-## Usage
-
-### 1. Allocation CLI
-
-This tool helps resolve "không enroll được" (enrollment failure) and pricing discrepancy issues by correctly re-allocating a lead's payments.
+Create `.env` at workspace root:
 
 ```bash
-pnpm allocation --lead-id <leadId>
+cp .env.example .env
 ```
 
-**Options:**
-- `--lead-id <id>`: (Required) CRM Lead ID to process.
-- `--crm-token <token>`: (Optional) Override the token in `.env`.
-- `--crm-version <version>`: (Optional) Set CRM version (default: `v2`).
-- `--dry-run`: (Optional) Dry run — print the payload without calling the API.
+Required variables:
 
----
+```env
+# CRM
+CRM_TOKEN="Bearer <your-crm-token>"
 
-### 2. Odoo Auto CLI
+# Odoo
+URL="https://<your-domain>.odoo.com"
+DB="<your-database>"
+USER_NAME="<your-email>"
+API_KEY="<your-odoo-api-key>"
 
-Automates checking and replying to Odoo Helpdesk tickets. For full step-by-step agent instructions, please read the [Runbook](./odoo-auto-cli/runbook.md).
+# AI + Checkpoint
+OPENAI_API_KEY="sk-..."
+MONGODB_URI="mongodb+srv://..."
 
-**Read ticket content & extract CRM Lead ID:**
+# Slack (optional)
+SLACK_BOT_TOKEN="xoxb-..."
+SLACK_CHANNEL_ID="C0..."
+
+# API Server
+PORT=3000
+```
+
+## Quick Start
+
+Install dependencies:
+
+```bash
+pnpm install
+```
+
+Run API server:
+
+```bash
+pnpm api
+```
+
+Run Odoo CLI:
+
 ```bash
 pnpm odoo crawl-ticket -t <ticketId>
-```
-
-**Reply to a ticket with an HTML template:**
-```bash
 pnpm odoo reply-ticket -t <ticketId> --template <templateFile>
+pnpm odoo resolve-ticket -t <ticketId>
 ```
-*(Templates are located in `odoo-auto-cli/template/`. See `.template-description.json` for details).*
 
-**Options:**
-- `-t, --ticketId <id>`: (Required) The Odoo Helpdesk ticket ID.
-- `--template <filename>`: The name of the HTML template file (for `reply-ticket`).
-- `--dry-run`: Preview the reply without posting to the API.
+Run Allocation CLI:
 
-## Workflow Integration
+```bash
+pnpm allocation --lead-id <leadId> [--crm-version v1|v2] [--dry-run]
+```
 
-These two tools are designed to work together:
-1. Use `pnpm odoo crawl-ticket -t <ticketId>` to read the issue and find the missing CRM Lead ID.
-2. If it's an allocation issue, run `pnpm allocation --lead-id <leadId>` to fix the payment allocation.
-3. Once fixed, run `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>` to inform the user that their problem has been resolved.
+## Build and Test
+
+Build all packages:
+
+```bash
+pnpm build
+```
+
+Run tests:
+
+```bash
+pnpm test
+```
+
+CI test command:
+
+```bash
+pnpm test:ci
+```
