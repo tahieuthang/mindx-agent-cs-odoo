@@ -8,7 +8,8 @@
     "build": "pnpm -r run build",
     "allocation": "tsx allocation-cli/src/index.ts",
     "odoo": "tsx odoo-auto-cli/src/index.ts",
-    "api": "tsx api-server/src/index.ts",
+    "api-dev": "tsx api-server/src/index.ts",
+    "api-prod": "node api-server/dist/index.js",
     "test": "vitest",
     "test:ci": "vitest run --coverage"
   },
