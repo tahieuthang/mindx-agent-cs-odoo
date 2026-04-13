@@ -4,11 +4,11 @@
 import express from "express";
 import dotenv from "dotenv";
 import { buildGraph } from "./graph.js";
-import { createWebhookRouter } from "./routes/webhook.js";
+import { startWatcher } from "./watcher.js";
 import { createApproveRouter } from "./routes/approve.js";
 import { createSlackRouter } from "./routes/slack.js";
 import { closeCheckpointer } from "./checkpointer.js";
-import { ticketQueue } from "./queue.js";
+import { ticketQueue, startQueueWorker } from "./queue.js";
 
 dotenv.config();
 
@@ -26,25 +26,25 @@ async function main() {
   app.use(express.urlencoded({ extended: true }));
 
   // Health check
-  app.get("/health", (_req, res) => {
+  app.get("/health", async (_req, res) => {
+    const counts = await ticketQueue.getJobCounts();
     res.json({
       status: "ok",
-      queue: {
-        size: ticketQueue.size,
-        pending: ticketQueue.pending,
-      },
+      queue: counts,
     });
   });
 
+  // Start Watcher and Queue Worker
+  startWatcher();
+  const worker = startQueueWorker(graph);
+
   // Mount routes
-  app.use("/api/webhook", createWebhookRouter(graph));
   app.use("/api/webhook", createApproveRouter(graph));
   app.use("/api/webhook", createSlackRouter(graph));
 
   // Start listening
   app.listen(PORT, () => {
     console.log(`\n API Server running on http://localhost:${PORT}`);
-    console.log(`   POST /api/webhook/odoo     — receive Odoo webhooks`);
     console.log(`   POST /api/webhook/approve   — approve/reject tickets via CLI`);
     console.log(`   POST /api/webhook/slack-interactivity — approve/reject via Slack`);
     console.log(`   GET  /health                — health check\n`);
@@ -53,7 +53,7 @@ async function main() {
   // Graceful shutdown
   const shutdown = async () => {
     console.log("\n Shutting down…");
-    await ticketQueue.onIdle();
+    await worker.close();
     await closeCheckpointer();
     process.exit(0);
   };

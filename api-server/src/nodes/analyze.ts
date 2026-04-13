@@ -1,4 +1,5 @@
 import type { TicketStateType } from "../state.js";
+import { logger } from "../utils/logger.js";
 import { analyzeModel } from "../agent/model.js";
 import { ANALYZE_SYSTEM_PROMPT } from "../agent/prompt.js";
 
@@ -42,7 +43,7 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
     payload.leadId = state.crmId;
   }
 
-  return {
+  const newState: Partial<TicketStateType> = {
     needsAllocation: parsed.needsAllocation || false,
     templateName: parsed.templateName || "",
     confidence: parsed.confidence || 0,
@@ -50,4 +51,12 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
     isApproved: false,
     agentSummary: parsed.summary || "AI could not generate a summary.",
   };
+
+  const combinedState = { ...state, ...newState };
+  const stage = combinedState.confidence! < 70 ? "pending" : "classified";
+  
+  await logger.logState(state.ticketId, stage, combinedState);
+  await logger.info(state.ticketId, combinedState);
+
+  return newState;
 }
