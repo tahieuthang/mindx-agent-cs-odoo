@@ -55,7 +55,7 @@ export function startQueueWorker(graph: Graph) {
       console.error(`>>> Error processing ticket #${ticketId}:`, error);
       throw error; // Let BullMQ handle retry mechanism
     }
-  }, { connection, concurrency: 2 });
+  }, { connection, concurrency: 1 });
 
   worker.on("completed", (job) => {
     console.log(`>>> Job completed: ${job.id}`);
