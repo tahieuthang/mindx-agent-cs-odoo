@@ -1,7 +1,8 @@
 // api-server/src/nodes/crawl.ts
 // Node 1: Crawl ticket content from Odoo and extract CRM ID
 
-import { executeKw, extractCrmId, stripHtml } from "odoo-auto-cli/src/helpers.js";
+import { executeKw, extractCrmId, extractPhoneNumber, stripHtml } from "odoo-auto-cli/src/helpers.js";
+import { getLeadIdByPhone } from "allocation-cli/src/lib/getLeadId.js";
 import type { TicketStateType } from "../state.js";
 
 /**
@@ -29,7 +30,14 @@ export async function crawlNode(
   const ticket = tickets[0];
   const rawDescription: string = ticket.description || "";
   const content = rawDescription ? stripHtml(rawDescription) : "(empty)";
-  const crmId = extractCrmId(rawDescription);
+  let crmId = extractCrmId(rawDescription);
+
+  if (!crmId) {
+    const crmPhone = extractPhoneNumber(ticket.description || '');
+    if (crmPhone) {
+      crmId = await getLeadIdByPhone(crmPhone)
+    }
+  }
 
   console.log(`   Name: ${ticket.name}`);
   console.log(`   Partner: ${ticket.partner_id ? ticket.partner_id[1] : "(none)"}`);

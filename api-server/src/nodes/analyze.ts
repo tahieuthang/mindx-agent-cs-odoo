@@ -8,7 +8,7 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
 
   let responseContent = "";
   try {
-    responseContent = await callAgentHeadless(userMessage, "agent");
+    responseContent = await callAgentHeadless(userMessage);
   } catch (err: unknown) {
     console.error(`   >>> Headless Agent execution failed:`, err);
   }

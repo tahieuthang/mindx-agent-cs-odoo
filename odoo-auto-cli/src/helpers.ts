@@ -71,10 +71,31 @@ export function loadTemplate(filePath: string): string {
 export function extractCrmId(description: string): string | null {
   if (!description) return null;
 
-  // Regex này hỗ trợ: id=ID, id="ID", hoặc id=%22ID%22
+  // This regex supports id=ID, id="ID", or id=%22ID%22
   const match = description.match(/id=(?:%22|")?([a-f0-9]{24})(?:%22|")?/i);
 
   return match?.[1] ?? null;
+}
+
+/**
+ * Extract phone number from a description string.
+ * Looks for phone numbers starting with +84 or 84.
+ */
+export function extractPhoneNumber(description: string): string | null {
+  if (!description) return null;
+
+  // This regex finds a string starting with 84 or +84, 
+  const match = description.match(/(?:84)[\d\s.-]{8,13}\b/);
+
+  if (match) {
+    // Cleaning string
+    const cleanNumber = match[0].replace(/[\s.-]/g, '');
+
+    // Return result and add "+" previous
+    return `+${cleanNumber}`
+  }
+
+  return null;
 }
 
 /**

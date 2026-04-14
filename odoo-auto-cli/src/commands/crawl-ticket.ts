@@ -1,5 +1,6 @@
 import { Command } from 'commander';
-import { executeKw, extractCrmId, stripHtml } from '../helpers.js';
+import { executeKw, extractCrmId, extractPhoneNumber, stripHtml } from '../helpers.js';
+import { getLeadIdByPhone } from 'allocation-cli/src/lib/getLeadId.js';
 
 export function register(program: Command) {
   program
@@ -32,11 +33,22 @@ export function register(program: Command) {
         console.log('═'.repeat(60));
 
         // Extract CRM ID
-        const crmId = extractCrmId(ticket.description || '');
+        let crmId = extractCrmId(ticket.description || '');
         if (crmId) {
           console.log(`\nCRM ID: ${crmId}`);
         } else {
-          console.log('\nNo CRM ID found in this ticket.');
+          const crmPhone = extractPhoneNumber(ticket.description || '');
+          if (crmPhone) {
+            console.log(`\nCRM Phone: ${crmPhone}`);
+            try {
+              crmId = await getLeadIdByPhone(crmPhone);
+              console.log(`\nCRM ID from Phone: ${crmId}`);
+            } catch (err: any) {
+              console.log(`\nCould not fetch CRM ID: ${err.message}`);
+            }
+          } else {
+            console.log('\nNo CRM ID or Phone found in this ticket.');
+          }
         }
 
       } catch (error: unknown) {

@@ -15,6 +15,7 @@ build/
 .mail-auto-cli-auth-record.json
 .crm-token-record.json
 .processed-state.json
+.codex_schema.json
 
 # Logs & temp
 logs/
