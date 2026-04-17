@@ -5,6 +5,7 @@ export const TicketState = Annotation.Root({
   ticketName: Annotation<string>,
   content: Annotation<string>,
   crmId: Annotation<string | null>,
+  crmRemaining: Annotation<number | null>,
   
   /** Whether the AI decided allocation must run */
   needsAllocation: Annotation<boolean>,

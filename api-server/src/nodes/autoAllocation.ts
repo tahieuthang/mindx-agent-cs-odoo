@@ -33,7 +33,20 @@ export async function autoAllocationNode(state: TicketStateType): Promise<Partia
 
     console.log(`   Allocation completed automatically!`);
     console.log(`   Remaining: ${order.remaining}`);
-    return { result: `Auto-Allocation completed for ${payments.length} payment(s). Remaining: ${order.remaining}` };
+
+    const remaining = order.remaining;
+    const resultText = `Auto-Allocation completed for ${payments.length} payment(s). Remaining: ${remaining}`;
+    const patch: Partial<TicketStateType> = {
+      result: resultText,
+      crmRemaining: remaining,
+    };
+
+    if (state.templateName === "allocation.html" && remaining > 0) {
+      patch.templateName = "pay-not-full.html";
+      console.log(`   Template corrected: allocation.html → pay-not-full.html (remaining > 0)`);
+    }
+
+    return patch;
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error(`   Auto-Allocation error:`, msg);
