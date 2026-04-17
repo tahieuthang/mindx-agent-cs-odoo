@@ -5,8 +5,8 @@
   "main": "index.js",
   "type": "module",
   "exports": {
-    "./src/lib/allocation.js": "./src/lib/allocation.ts",
-    "./src/lib/getLeadId.js": "./src/lib/getLeadId.ts"
+    "./src/lib/allocation.js": "./src/lib/allocation.js",
+    "./src/lib/getLeadId.js": "./src/lib/getLeadId.js"
   },
   "scripts": {
     "build": "tsc",

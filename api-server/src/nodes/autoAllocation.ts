@@ -32,7 +32,8 @@ export async function autoAllocationNode(state: TicketStateType): Promise<Partia
     }
 
     console.log(`   Allocation completed automatically!`);
-    return { result: `Auto-Allocation completed for ${payments.length} payment(s).` };
+    console.log(`   Remaining: ${order.remaining}`);
+    return { result: `Auto-Allocation completed for ${payments.length} payment(s). Remaining: ${order.remaining}` };
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error(`   Auto-Allocation error:`, msg);
