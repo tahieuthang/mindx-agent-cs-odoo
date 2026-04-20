@@ -23,9 +23,10 @@ export function startQueueWorker(graph: Graph) {
 
       // Invoke the graph — runs crawl → analyze → review(interrupt) 
       // and then pauses, saving state to MongoDB
-      await graph.invoke(
+      const finalState = await graph.invoke(
         {
           ticketId,
+          preflightSkipped: false,
           content: "",
           ticketName: "",
           crmId: null,
@@ -36,6 +37,7 @@ export function startQueueWorker(graph: Graph) {
           payload: {},
           isApproved: false,
           result: "",
+          agentSummary: "",
         },
         {
           configurable: { thread_id: threadId },
@@ -43,7 +45,11 @@ export function startQueueWorker(graph: Graph) {
         },
       );
 
-      console.log(`>>> Ticket #${ticketId} processed and paused at review`);
+      if (finalState?.preflightSkipped) {
+        console.log(`>>> Ticket #${ticketId} skipped at preflight`);
+      } else {
+        console.log(`>>> Ticket #${ticketId} processed and paused at review`);
+      }
     } catch (error: unknown) {
       // GraphInterrupt is expected — it means the graph paused at review
       if (error && typeof error === "object" && "name" in error) {

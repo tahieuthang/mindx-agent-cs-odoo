@@ -29,13 +29,20 @@ export async function crawlNode(
 
   const ticket = tickets[0];
   const rawDescription: string = ticket.description || "";
-  const content = rawDescription ? stripHtml(rawDescription) : "(empty)";
+  let content = rawDescription ? stripHtml(rawDescription) : "(empty)";
+  // Hide phone number in content
+  content = content.replace(/(?:\+?84|0)[\d\s.-]{8,13}\b/g, "[HIDDEN_PHONE]");
   let crmId = extractCrmId(rawDescription);
 
   if (!crmId) {
-    const crmPhone = extractPhoneNumber(ticket.description || '');
+    const crmPhone = extractPhoneNumber(ticket.description || "");
     if (crmPhone) {
-      crmId = await getLeadIdByPhone(crmPhone)
+      try {
+        crmId = await getLeadIdByPhone(crmPhone);
+      } catch (err: unknown) {
+        console.error("   >>> Failed to fetch CRM lead by phone:", err);
+        crmId = null;
+      }
     }
   }
 

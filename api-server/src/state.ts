@@ -2,6 +2,7 @@ import { Annotation } from "@langchain/langgraph";
 
 export const TicketState = Annotation.Root({
   ticketId: Annotation<number>,
+  preflightSkipped: Annotation<boolean>,
   ticketName: Annotation<string>,
   content: Annotation<string>,
   crmId: Annotation<string | null>,

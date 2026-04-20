@@ -16,6 +16,8 @@ const config = {
   password: process.env.API_KEY || '',
 };
 
+const REQUEST_TIMEOUT_MS = parseInt(process.env.REQUEST_TIMEOUT_MS || "30000", 10);
+
 let connection: any = null;
 
 /**
@@ -46,7 +48,12 @@ export async function executeKw(model: string, method: string, args: any[]): Pro
   const conn = await connectOdoo();
 
   return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      reject(new Error(`Odoo execute_kw timeout after ${REQUEST_TIMEOUT_MS}ms (${model}.${method})`));
+    }, REQUEST_TIMEOUT_MS);
+
     conn.execute_kw(model, method, args, (err: any, result: any) => {
+      clearTimeout(timeout);
       if (err) return reject(new Error(`Odoo execute_kw error (${model}.${method}): ${err.message || err}`));
       resolve(result);
     });

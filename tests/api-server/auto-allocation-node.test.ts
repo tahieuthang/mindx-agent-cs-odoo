@@ -64,7 +64,7 @@ describe("autoAllocationNode", () => {
     expect(updatePaymentMock).toHaveBeenCalledTimes(2);
     expect(result).toEqual({
       result: "Auto-Allocation completed for 2 payment(s). Remaining: 0",
-      crmRemainingAfterAllocation: 0,
+      crmRemaining: 0,
     });
   });
 
@@ -88,7 +88,7 @@ describe("autoAllocationNode", () => {
 
     expect(result).toEqual({
       result: "Auto-Allocation completed for 1 payment(s). Remaining: 5000",
-      crmRemainingAfterAllocation: 5000,
+      crmRemaining: 5000,
       templateName: "pay-not-full.html",
     });
   });
