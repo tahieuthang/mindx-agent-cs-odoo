@@ -29,7 +29,7 @@ export function startQueueWorker(graph: Graph) {
           preflightSkipped: false,
           content: "",
           ticketName: "",
-          crmId: null,
+          crmIds: [],
           crmRemaining: null,
           needsAllocation: false,
           templateName: "",

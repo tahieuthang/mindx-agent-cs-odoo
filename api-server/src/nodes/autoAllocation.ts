@@ -6,42 +6,58 @@ export async function autoAllocationNode(state: TicketStateType): Promise<Partia
     return {};
   }
 
-  const leadId = state.payload?.leadId as string | undefined;
-  if (!leadId) {
-    console.log("   >>> Allocation flagged but no leadId in payload");
+  const leadIds = state.payload?.leadIds as string[] | undefined;
+  if (!leadIds || leadIds.length === 0) {
+    console.log("   >>> Allocation flagged but no leadIds in payload");
     return {};
   }
 
-  console.log(`\n [Auto-Allocation ${leadId}] Executing automatically for lead: ${leadId}`);
+  console.log(`\n [Auto-Allocation] Executing automatically for leads: ${leadIds.join(', ')}`);
+  
+  let finalResultText = "";
+  let crmRemainingForSingleLead: number | null = null;
+
   try {
     const crmToken = readCrmToken();
-    const order = await getOrder(leadId, crmToken, "v2");
-    const { payments } = order;
 
-    if (payments.length === 0) {
-      console.log(`   No payments found`);
-      return { result: "Auto-Allocation: no payments found." };
+    for (const leadId of leadIds) {
+      console.log(`   --- Processing lead: ${leadId} ---`);
+      try {
+        const order = await getOrder(leadId, crmToken, "v2");
+        const { payments } = order;
+
+        if (payments.length === 0) {
+          console.log(`   No payments found for lead ${leadId}`);
+          finalResultText += `[${leadId}] No payments found. `;
+          continue;
+        }
+
+        for (const payment of payments) {
+          await resetPayment(leadId, crmToken, order, payment, "v2");
+        }
+
+        for (const [i, payment] of payments.entries()) {
+          await updatePayment(leadId, crmToken, order, payment, i, payments.length, "v2");
+        }
+
+        console.log(`   Allocation completed automatically for ${leadId}! Remaining: ${order.remaining}`);
+        if (leadIds.length === 1) {
+          crmRemainingForSingleLead = order.remaining;
+        }
+        finalResultText += `[${leadId}] allocated ${payments.length} payment(s), remaining: ${order.remaining}. `;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error(`   Auto-Allocation error for lead ${leadId}:`, msg);
+        finalResultText += `[${leadId}] Error: ${msg}. `;
+      }
     }
 
-    for (const payment of payments) {
-      await resetPayment(leadId, crmToken, order, payment, "v2");
-    }
-
-    for (const [i, payment] of payments.entries()) {
-      await updatePayment(leadId, crmToken, order, payment, i, payments.length, "v2");
-    }
-
-    console.log(`   Allocation completed automatically!`);
-    console.log(`   Remaining: ${order.remaining}`);
-
-    const remaining = order.remaining;
-    const resultText = `Auto-Allocation completed for ${payments.length} payment(s). Remaining: ${remaining}`;
     const patch: Partial<TicketStateType> = {
-      result: resultText,
-      crmRemaining: remaining,
+      result: finalResultText.trim(),
+      crmRemaining: crmRemainingForSingleLead,
     };
 
-    if (state.templateName === "allocation.html" && remaining > 0) {
+    if (leadIds.length === 1 && state.templateName === "allocation.html" && crmRemainingForSingleLead !== null && crmRemainingForSingleLead > 0) {
       patch.templateName = "pay-not-full.html";
       console.log(`   Template corrected: allocation.html → pay-not-full.html (remaining > 0)`);
     }
@@ -49,7 +65,7 @@ export async function autoAllocationNode(state: TicketStateType): Promise<Partia
     return patch;
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    console.error(`   Auto-Allocation error:`, msg);
-    return { result: `Auto-Allocation error: ${msg}` };
+    console.error(`   Auto-Allocation global error:`, msg);
+    return { result: `Auto-Allocation global error: ${msg}` };
   }
 }

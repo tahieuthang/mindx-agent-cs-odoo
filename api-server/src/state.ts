@@ -5,7 +5,7 @@ export const TicketState = Annotation.Root({
   preflightSkipped: Annotation<boolean>,
   ticketName: Annotation<string>,
   content: Annotation<string>,
-  crmId: Annotation<string | null>,
+  crmIds: Annotation<string[]>,
   crmRemaining: Annotation<number | null>,
   
   /** Whether the AI decided allocation must run */

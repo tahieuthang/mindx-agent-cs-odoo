@@ -1,7 +1,6 @@
 {
   "allocation.html": "Use this when a user reports being unable to enroll a student, the enroll button is not displayed or issues related to enrollment being closed, and you have verified that the remaining balance is <= 0.",
   "no-problem.html": "General response template when checking the system and notifying the student that there are no issues.",
-  "initialization.html": "Initialization notification email template.",
   "drop-out.html": "Used when users report being unable to create a drop-out ticket.",
   "incorrect-product-pricing.html": "Use this when a user reports an error in their tuition fee or product pricing.",
   "make-order-failed": "Response when users report being unable to create an order (make order failed), dont add product or cannot find customer information.",

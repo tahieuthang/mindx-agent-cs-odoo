@@ -34,7 +34,7 @@ async function trySetHelpdeskStageInProgress(ticketId: number): Promise<void> {
 
 export async function analyzeNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
   console.log(`\n[Analyze ${state.ticketId}] Classifying ticket #${state.ticketId}…`);
-  const userMessage = `Ticket ID: ${state.ticketId}\nTicket Name: ${state.ticketName}\nCRM ID: ${state.crmId ?? "NOT FOUND"}\nContent:\n${state.content}`;
+  const userMessage = `Ticket ID: ${state.ticketId}\nTicket Name: ${state.ticketName}\nCRM IDs: ${state.crmIds?.length ? state.crmIds.join(", ") : "NOT FOUND"}\nContent:\n${state.content}`;
 
   let responseContent = "";
   try {
@@ -57,8 +57,8 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
     parsed.needsAllocation = false;
     parsed.templateName = "";
   }
-  if (parsed.needsAllocation && !state.crmId) {
-    console.log("   >>> Allocation requested but no CRM ID found — turning off allocation");
+  if (parsed.needsAllocation && (!state.crmIds || state.crmIds.length === 0)) {
+    console.log("   >>> Allocation requested but no CRM IDs found — turning off allocation");
     parsed.needsAllocation = false;
   }
 
@@ -67,8 +67,8 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
   console.log(`   Confidence: ${parsed.confidence}%`);
 
   const payload: Record<string, unknown> = {};
-  if (parsed.needsAllocation && state.crmId) {
-    payload.leadId = state.crmId;
+  if (parsed.needsAllocation && state.crmIds?.length > 0) {
+    payload.leadIds = state.crmIds;
   }
 
   const newState: Partial<TicketStateType> = {
