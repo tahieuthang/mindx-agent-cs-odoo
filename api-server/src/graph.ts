@@ -1,6 +1,7 @@
 import { StateGraph, START, END } from "@langchain/langgraph";
 import { TicketState } from "./state.js";
 import { getCheckpointer } from "./checkpointer.js";
+import { preflightNode } from "./nodes/preflight.js";
 import { crawlNode } from "./nodes/crawl.js";
 import { analyzeNode } from "./nodes/analyze.js";
 import { autoAllocationNode } from "./nodes/autoAllocation.js";
@@ -13,6 +14,7 @@ export async function buildGraph() {
   const checkpointer = await getCheckpointer();
 
   const builder = new StateGraph(TicketState)
+    .addNode("preflight", preflightNode)
     .addNode("crawl", crawlNode)
     .addNode("analyze", analyzeNode)
     .addNode("auto_allocation", autoAllocationNode)
@@ -20,7 +22,11 @@ export async function buildGraph() {
     .addNode("review", reviewNode)
     .addNode("execute", executeNode)
     .addNode("change_stage", changeStageNode)
-    .addEdge(START, "crawl")
+    .addEdge(START, "preflight")
+    .addConditionalEdges("preflight", (state) => (state.preflightSkipped ? "end" : "crawl"), {
+      end: END,
+      crawl: "crawl",
+    })
     .addEdge("crawl", "analyze")
     .addConditionalEdges("analyze", (state) => {
       if (state.confidence < 70 || !state.templateName) {
@@ -40,6 +46,6 @@ export async function buildGraph() {
 
   const graph = builder.compile({ checkpointer });
 
-  console.log("LangGraph compiled with 6 nodes successfully");
+  console.log("LangGraph compiled with 8 nodes successfully");
   return graph;
 }

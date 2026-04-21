@@ -62,7 +62,35 @@ describe("autoAllocationNode", () => {
 
     expect(resetPaymentMock).toHaveBeenCalledTimes(2);
     expect(updatePaymentMock).toHaveBeenCalledTimes(2);
-    expect(result).toEqual({ result: "Auto-Allocation completed for 2 payment(s)." });
+    expect(result).toEqual({
+      result: "Auto-Allocation completed for 2 payment(s). Remaining: 0",
+      crmRemaining: 0,
+    });
+  });
+
+  it("switches allocation.html to pay-not-full.html when remaining > 0", async () => {
+    const order = {
+      payments: [{ id: "p1", amount: 100, status: "PAID" }],
+      productItemIds: ["i1"],
+      productItemPrices: [300],
+      remaining: 5000,
+    };
+    readCrmTokenMock.mockReturnValue("token");
+    getOrderMock.mockResolvedValue(order as any);
+    resetPaymentMock.mockResolvedValue(undefined as any);
+    updatePaymentMock.mockResolvedValue("ok" as any);
+
+    const result = await autoAllocationNode({
+      needsAllocation: true,
+      payload: { leadId: "Lx" },
+      templateName: "allocation.html",
+    } as any);
+
+    expect(result).toEqual({
+      result: "Auto-Allocation completed for 1 payment(s). Remaining: 5000",
+      crmRemaining: 5000,
+      templateName: "pay-not-full.html",
+    });
   });
 
   it("returns error message on exception", async () => {

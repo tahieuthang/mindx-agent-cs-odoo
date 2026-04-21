@@ -16,6 +16,8 @@ const config = {
   password: process.env.API_KEY || '',
 };
 
+const REQUEST_TIMEOUT_MS = parseInt(process.env.REQUEST_TIMEOUT_MS || "30000", 10);
+
 let connection: any = null;
 
 /**
@@ -46,7 +48,12 @@ export async function executeKw(model: string, method: string, args: any[]): Pro
   const conn = await connectOdoo();
 
   return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      reject(new Error(`Odoo execute_kw timeout after ${REQUEST_TIMEOUT_MS}ms (${model}.${method})`));
+    }, REQUEST_TIMEOUT_MS);
+
     conn.execute_kw(model, method, args, (err: any, result: any) => {
+      clearTimeout(timeout);
       if (err) return reject(new Error(`Odoo execute_kw error (${model}.${method}): ${err.message || err}`));
       resolve(result);
     });
@@ -71,10 +78,31 @@ export function loadTemplate(filePath: string): string {
 export function extractCrmId(description: string): string | null {
   if (!description) return null;
 
-  // Regex này hỗ trợ: id=ID, id="ID", hoặc id=%22ID%22
+  // This regex supports id=ID, id="ID", or id=%22ID%22
   const match = description.match(/id=(?:%22|")?([a-f0-9]{24})(?:%22|")?/i);
 
   return match?.[1] ?? null;
+}
+
+/**
+ * Extract phone number from a description string.
+ * Looks for phone numbers starting with +84 or 84.
+ */
+export function extractPhoneNumber(description: string): string | null {
+  if (!description) return null;
+
+  // This regex finds a string starting with 84 or +84, 
+  const match = description.match(/(?:84)[\d\s.-]{8,13}\b/);
+
+  if (match) {
+    // Cleaning string
+    const cleanNumber = match[0].replace(/[\s.-]/g, '');
+
+    // Return result and add "+" previous
+    return `+${cleanNumber}`
+  }
+
+  return null;
 }
 
 /**

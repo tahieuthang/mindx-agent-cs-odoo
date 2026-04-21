@@ -1,7 +1,8 @@
 // api-server/src/nodes/crawl.ts
 // Node 1: Crawl ticket content from Odoo and extract CRM ID
 
-import { executeKw, extractCrmId, stripHtml } from "odoo-auto-cli/src/helpers.js";
+import { executeKw, extractCrmId, extractPhoneNumber, stripHtml } from "odoo-auto-cli/src/helpers.js";
+import { getLeadIdByPhone } from "allocation-cli/src/lib/getLeadId.js";
 import type { TicketStateType } from "../state.js";
 
 /**
@@ -28,17 +29,47 @@ export async function crawlNode(
 
   const ticket = tickets[0];
   const rawDescription: string = ticket.description || "";
-  const content = rawDescription ? stripHtml(rawDescription) : "(empty)";
-  const crmId = extractCrmId(rawDescription);
+  let content = rawDescription ? stripHtml(rawDescription) : "(empty)";
+  // Hide phone number in content
+  content = content.replace(/(?:\+?84|0)[\d\s.-]{8,13}\b/g, "[HIDDEN_PHONE]");
+  const crmIds: string[] = [];
+  const extractedId = extractCrmId(rawDescription);
+  if (extractedId) {
+    crmIds.push(extractedId);
+  }
+
+  const phoneMatches = rawDescription.match(/(?:\+?84|0)[\d\s.-]{8,13}\b/g);
+  if (phoneMatches) {
+    for (const match of phoneMatches) {
+      let num = match.replace(/[\s.-]/g, '');
+      if (num.startsWith('0')) {
+        num = '84' + num.slice(1);
+      } else if (num.startsWith('+84')) {
+        num = num.slice(1);
+      } else if (!num.startsWith('84')) {
+        num = '84' + num;
+      }
+      const crmPhone = `+${num}`;
+      
+      try {
+        const id = await getLeadIdByPhone(crmPhone);
+        if (id && !crmIds.includes(id)) {
+          crmIds.push(id);
+        }
+      } catch (err: unknown) {
+        console.error(`   >>> Failed to fetch CRM lead for phone ${crmPhone}:`, err);
+      }
+    }
+  }
 
   console.log(`   Name: ${ticket.name}`);
   console.log(`   Partner: ${ticket.partner_id ? ticket.partner_id[1] : "(none)"}`);
-  console.log(`   CRM ID: ${crmId ?? "(none)"}`);
+  console.log(`   CRM IDs: ${crmIds.length > 0 ? crmIds.join(", ") : "(none)"}`);
   console.log(`   Content: ${content.substring(0, 120)}…`);
 
   return {
     ticketName: ticket.name,
     content,
-    crmId,
+    crmIds,
   };
 }

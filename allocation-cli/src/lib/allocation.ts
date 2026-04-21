@@ -11,6 +11,8 @@ const CRM_TOKEN = process.env.CRM_TOKEN || "";
 const GRAPHQL_ENDPOINT_V2 = "https://gate-way.mindx.edu.vn/crm-api/graphql";
 const GRAPHQL_ENDPOINT_V1 = "https://crm.api2.mindx.edu.vn/graphql";
 
+const REQUEST_TIMEOUT_MS = parseInt(process.env.REQUEST_TIMEOUT_MS || "30000", 10);
+
 export type CrmVersion = "v1" | "v2";
 
 // ── GraphQL ──────────────────────────────────────────────────────────────────
@@ -115,7 +117,7 @@ export async function getOrder(leadId: string, crmToken: string, crmVersion: Crm
   const response = await axios.post(
     GRAPH_ENDPOINT_VERSION,
     { operationName: operation_name, query: GET_ORDER_BY_LEAD_VERSION, variables: { leadId } },
-    { headers: buildHeaders(crmToken, crmVersion) }
+    { headers: buildHeaders(crmToken, crmVersion), timeout: REQUEST_TIMEOUT_MS }
   );
 
   if (response.data?.errors) {
@@ -216,7 +218,7 @@ export async function resetPayment(
     const requestForZero = await axios.post(
       GRAPHQL_ENDPOINT_V1,
       { operationName: "UpdatePaymentAllocation", query: UPDATE_PAYMENT_ALLOCATION_V1, variables: { payload: payloadForZero } },
-      { headers: buildHeaders(crmToken, "v1") }
+      { headers: buildHeaders(crmToken, "v1"), timeout: REQUEST_TIMEOUT_MS }
     );
 
     if (requestForZero.data?.errors) {
@@ -226,7 +228,7 @@ export async function resetPayment(
     const requestForZero = await axios.post(
       GRAPHQL_ENDPOINT_V2,
       { operationName: "Order_updatePaymentAllocation", query: UPDATE_PAYMENT_ALLOCATION_V2, variables: { payload: payloadForZero } },
-      { headers: buildHeaders(crmToken, "v2") }
+      { headers: buildHeaders(crmToken, "v2"), timeout: REQUEST_TIMEOUT_MS }
     );
 
     if (requestForZero.data?.errors) {
@@ -263,7 +265,7 @@ export async function updatePayment(
     const response = await axios.post(
       GRAPHQL_ENDPOINT_V1,
       { operationName: "UpdatePaymentAllocation", query: UPDATE_PAYMENT_ALLOCATION_V1, variables: { payload } },
-      { headers: buildHeaders(crmToken, "v1") }
+      { headers: buildHeaders(crmToken, "v1"), timeout: REQUEST_TIMEOUT_MS }
     );
 
     if (response.data?.errors) {
@@ -277,7 +279,7 @@ export async function updatePayment(
     const response = await axios.post(
       GRAPHQL_ENDPOINT_V2,
       { operationName: "Order_updatePaymentAllocation", query: UPDATE_PAYMENT_ALLOCATION_V2, variables: { payload } },
-      { headers: buildHeaders(crmToken, "v2") }
+      { headers: buildHeaders(crmToken, "v2"), timeout: REQUEST_TIMEOUT_MS }
     );
 
     if (response.data?.errors) {

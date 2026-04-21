@@ -1,26 +1,76 @@
-// api-server/src/queue.ts
-// In-memory task queue with concurrency control
+import { Redis } from "ioredis";
+import { Queue, Worker } from "bullmq";
+import { connectOdoo } from "odoo-auto-cli/src/helpers.js";
+import type { buildGraph } from "./graph.js";
 
-import PQueue from "p-queue";
+const connection = new Redis(process.env.REDIS_URL || "redis://:redis_password_here@localhost:6379", { maxRetriesPerRequest: null });
 
-/**
- * Ticket processing queue.
- *
- * concurrency = 2 to avoid overwhelming Odoo XML-RPC
- * and OpenAI rate limits simultaneously.
- */
-export const ticketQueue: InstanceType<typeof PQueue> = new PQueue({ concurrency: 2 });
+export const ticketQueue = new Queue("odoo_tickets", { connection });
 
-ticketQueue.on("active", () => {
-  console.log(
-    `>>> Queue: working on task. Size: ${ticketQueue.size}  Pending: ${ticketQueue.pending}`,
-  );
-});
+type Graph = Awaited<ReturnType<typeof buildGraph>>;
 
-ticketQueue.on("idle", () => {
-  console.log(">>> Queue: all tasks completed");
-});
+export function startQueueWorker(graph: Graph) {
+  const worker = new Worker("odoo_tickets", async (job) => {
+    const ticketId = Number(job.data.ticketId);
 
-ticketQueue.on("error", (error: Error) => {
-  console.error(">>> Queue task error:", error);
-});
+    console.log(`\n Queue worker: processing ticket #${ticketId} (Job ID: ${job.id})`);
+
+    try {
+      // Ensure Odoo connection is ready
+      await connectOdoo();
+
+      const threadId = String(ticketId);
+
+      // Invoke the graph — runs crawl → analyze → review(interrupt) 
+      // and then pauses, saving state to MongoDB
+      const finalState = await graph.invoke(
+        {
+          ticketId,
+          preflightSkipped: false,
+          content: "",
+          ticketName: "",
+          crmIds: [],
+          crmRemaining: null,
+          needsAllocation: false,
+          templateName: "",
+          confidence: 0,
+          payload: {},
+          isApproved: false,
+          result: "",
+          agentSummary: "",
+        },
+        {
+          configurable: { thread_id: threadId },
+          durability: "exit",
+        },
+      );
+
+      if (finalState?.preflightSkipped) {
+        console.log(`>>> Ticket #${ticketId} skipped at preflight`);
+      } else {
+        console.log(`>>> Ticket #${ticketId} processed and paused at review`);
+      }
+    } catch (error: unknown) {
+      // GraphInterrupt is expected — it means the graph paused at review
+      if (error && typeof error === "object" && "name" in error) {
+        const err = error as { name: string };
+        if (err.name === "GraphInterrupt") {
+          console.log(`>>> Ticket #${ticketId} paused at review (GraphInterrupt)`);
+          return;
+        }
+      }
+      console.error(`>>> Error processing ticket #${ticketId}:`, error);
+      throw error; // Let BullMQ handle retry mechanism
+    }
+  }, { connection, concurrency: 1 });
+
+  worker.on("completed", (job) => {
+    console.log(`>>> Job completed: ${job.id}`);
+  });
+
+  worker.on("failed", (job, err) => {
+    console.error(`>>> Job failed: ${job?.id} with error ${err.message}`);
+  });
+
+  return worker;
+}

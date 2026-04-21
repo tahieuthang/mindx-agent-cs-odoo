@@ -9,6 +9,8 @@ const GRAPHQL_ENDPOINT_V1 = "https://crm.api2.mindx.edu.vn/graphql";
 
 const ENDPOINT_SAVE_V1 = "https://crm.mindx.edu.vn/api/leads/{leadId}/order/productItems/{productItemId}/product/price";
 
+const REQUEST_TIMEOUT_MS = parseInt(process.env.REQUEST_TIMEOUT_MS || "30000", 10);
+
 
 // ── GraphQL ──────────────────────────────────────────────────────────────────
 
@@ -77,7 +79,7 @@ export async function getOrder(leadId: string, crmToken: string, crmVersion: Crm
   const response = await axios.post(
     GRAPH_ENDPOINT_VERSION,
     { operationName: operation_name, query: GET_ORDER_BY_LEAD_VERSION, variables: { leadId } },
-    { headers: buildHeaders(crmToken, crmVersion) }
+    { headers: buildHeaders(crmToken, crmVersion), timeout: REQUEST_TIMEOUT_MS }
   );
 
   if (response.data?.errors) {
@@ -108,7 +110,7 @@ export async function savePrice(leadId: string, crmToken: string, crmVersion: Cr
         "price": 36000000,
         "keepOldUpdatedPaymentSchedules": false
       },
-      { headers: buildHeaders(crmToken, crmVersion) }
+      { headers: buildHeaders(crmToken, crmVersion), timeout: REQUEST_TIMEOUT_MS }
     );
     console.log(response.data);
   }
