@@ -72,37 +72,41 @@ export function loadTemplate(filePath: string): string {
 }
 
 /**
- * Extract CRM Lead ID from a ticket description string.
+ * Extract all CRM Lead IDs from a ticket description string.
  * Looks for patterns like id=%22<hex_id>%22 or id=<hex_id> in CRM URLs.
  */
-export function extractCrmId(description: string): string | null {
-  if (!description) return null;
+export function extractCrmIds(description: string): string[] {
+  if (!description) return [];
 
   // This regex supports id=ID, id="ID", or id=%22ID%22
-  const match = description.match(/id=(?:%22|")?([a-f0-9]{24})(?:%22|")?/i);
+  const matches = [...description.matchAll(/id=(?:%22|")?([a-f0-9]{24})(?:%22|")?/gi)];
 
-  return match?.[1] ?? null;
+  return Array.from(new Set(matches.map(m => m[1]).filter((id): id is string => Boolean(id))));
 }
 
 /**
- * Extract phone number from a description string.
- * Looks for phone numbers starting with +84 or 84.
+ * Extract all phone numbers from a description string.
+ * Formats them to +84...
  */
-export function extractPhoneNumber(description: string): string | null {
-  if (!description) return null;
+export function extractPhoneNumbers(description: string): string[] {
+  if (!description) return [];
 
-  // This regex finds a string starting with 84 or +84, 
-  const match = description.match(/(?:84)[\d\s.-]{8,13}\b/);
+  const matches = description.match(/(?:\+?84|0)[\d\s.-]{8,13}\b/g);
+  if (!matches) return [];
 
-  if (match) {
-    // Cleaning string
-    const cleanNumber = match[0].replace(/[\s.-]/g, '');
+  const phones = matches.map(match => {
+    let num = match.replace(/[\s.-]/g, '');
+    if (num.startsWith('0')) {
+      num = '84' + num.slice(1);
+    } else if (num.startsWith('+84')) {
+      num = num.slice(1);
+    } else if (!num.startsWith('84')) {
+      num = '84' + num;
+    }
+    return `+${num}`;
+  });
 
-    // Return result and add "+" previous
-    return `+${cleanNumber}`
-  }
-
-  return null;
+  return Array.from(new Set(phones));
 }
 
 /**

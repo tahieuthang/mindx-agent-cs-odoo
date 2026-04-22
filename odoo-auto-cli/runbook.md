@@ -22,7 +22,7 @@ This document describes how to use the `odoo-auto-cli` commands for processing O
    - **Other issues:** Any problem that does NOT involve enrollment, pricing errors, or allocation (e.g., UI bugs, login issues, data sync, etc.).
 4. **Confidence check:** Rate your confidence (0–100%) in the classification above. If your confidence is **below 70%**, STOP and report: "I'm not confident enough to classify this ticket (confidence: X%). Please review and instruct me." Do NOT proceed with allocation or reply.
 5. **Only if the issue is Allocation-related AND a CRM ID was found:**
-   - Ask the user: "I found CRM ID: `<id>`. The issue appears to be an enrollment/pricing/allocation problem. Do you want to run `pnpm allocation --lead-id <id>`? (yes/no)". **Wait for confirmation.**
+   - Don't ask the user: execute `pnpm allocation --lead-id <id>` immediately.
 6. **If a CRM ID was found but the issue is NOT Allocation-related:**
    - Report: "CRM ID found: `<id>`, but this ticket is about `<issue summary>`, not an allocation/pricing problem. Skipping allocation."
    - Proceed to propose a reply template instead (Flow 2).
@@ -31,20 +31,20 @@ This document describes how to use the `odoo-auto-cli` commands for processing O
 
 ## Flow 2: Reply to Ticket (Post HTML Template)
 
-**When to use:** After analyzing the ticket (via Flow 1) and determining the correct response template.
+**When to use:** After analyzing the ticket (via Flow 1) whenever a customer reply is appropriate (allocation done, or no allocation but a reply is still needed).
 
-**Steps:**
-1. Read `odoo-auto-cli/template/.template-description.json` to select the correct template.
-2. **Confidence check:** Rate your confidence (0–100%) that the chosen template matches the ticket's issue. If your confidence is **below 70%**, report: "I'm not confident which template fits this ticket (confidence: X%). Please choose a template manually." and list all available templates for the user to pick.
-3. **If confidence >= 70%**, present your analysis to the user: "Based on the ticket content, I suggest using template `<templateFile>` (confidence: X%). Do you agree? (yes/no/other template name)". **Wait for user confirmation.**
-4. Only after user says yes → Run `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>`.
-5. If output says `Đã reply ticket <id> thành công!` → the reply was posted successfully.
-6. If an error occurs → report the error to the user immediately. Do NOT retry.
+**Order is mandatory — do not reorder:**
 
-> ⚠️ CRITICAL: You MUST ask the user for confirmation before running ANY state-changing command (`pnpm allocation`, `pnpm odoo reply-ticket`). Never auto-execute these commands.
+1. **Read `template/.template-description.json` first** (full file). You must base template choice **only** on the descriptions and filenames in this registry. Do **not** guess template names from memory or filenames alone.
+2. Pick **one** template file (path as in the registry, e.g. `template/foo.html`) that best matches the ticket.
+3. **Confidence check:** Rate your confidence (0–100%) that the chosen template matches the ticket. If **below 70%**, report: "I'm not confident which template fits this ticket (confidence: X%). Please choose a template manually." and list templates from the registry for the user to pick. **Do not** ask "do you agree?" until either you have ≥70% confidence or the user has picked a template.
+4. **If confidence >= 70%** (or user picked a template in step 3): ask for confirmation with the **exact** template path you chose from the registry, e.g. "Based on `template/.template-description.json`, I suggest `<templateFile>` (confidence: X%). Reply on this ticket? (yes / no / other template name)". **Wait for the user.**
+5. Only after the user confirms **yes** → run `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>`.
+6. If output says `Đã reply ticket <id> thành công!` → the reply was posted successfully.
+7. If an error occurs → report the error to the user immediately. Do NOT retry.
 
-> ⚠️ These are **two independent flows**. Do NOT nest Flow 2 inside Flow 1. Execute them separately based on the user's instructions.
+> ⚠️ CRITICAL: Never run `pnpm odoo reply-ticket` without (1) having read `template/.template-description.json` and (2) receiving explicit user confirmation for the chosen template.
 
 ## Available Templates
 
-Read `odoo-auto-cli/template/.template-description.json` for the complete list with descriptions.
+Read `template/.template-description.json` for the complete list with descriptions.

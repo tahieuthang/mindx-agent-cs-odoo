@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { executeKw, extractCrmId, extractPhoneNumber, stripHtml } from '../helpers.js';
+import { executeKw, extractCrmIds, extractPhoneNumbers, stripHtml } from '../helpers.js';
 import { getLeadIdByPhone } from 'allocation-cli/src/lib/getLeadId.js';
 
 export function register(program: Command) {
@@ -32,23 +32,35 @@ export function register(program: Command) {
         console.log(description);
         console.log('═'.repeat(60));
 
-        // Extract CRM ID
-        let crmId = extractCrmId(ticket.description || '');
-        if (crmId) {
-          console.log(`\nCRM ID: ${crmId}`);
-        } else {
-          const crmPhone = extractPhoneNumber(ticket.description || '');
-          if (crmPhone) {
-            console.log(`\nCRM Phone: ${crmPhone}`);
+        // Extract CRM IDs and Phone Numbers
+        const crmIds: string[] = extractCrmIds(ticket.description || '');
+        const crmPhones: string[] = extractPhoneNumbers(ticket.description || '');
+
+        if (crmIds.length > 0) {
+          console.log(`\nCRM IDs from links: ${crmIds.join(', ')}`);
+        }
+
+        if (crmPhones.length > 0) {
+          console.log(`\nCRM Phones found: ${crmPhones.join(', ')}`);
+          for (const phone of crmPhones) {
             try {
-              crmId = await getLeadIdByPhone(crmPhone);
-              console.log(`\nCRM ID from Phone: ${crmId}`);
+              const id = await getLeadIdByPhone(phone);
+              if (id) {
+                console.log(`CRM ID from Phone ${phone}: ${id}`);
+                if (!crmIds.includes(id)) {
+                  crmIds.push(id);
+                }
+              }
             } catch (err: any) {
-              console.log(`\nCould not fetch CRM ID: ${err.message}`);
+              console.log(`Could not fetch CRM ID for ${phone}: ${err.message}`);
             }
-          } else {
-            console.log('\nNo CRM ID or Phone found in this ticket.');
           }
+        }
+
+        if (crmIds.length === 0) {
+          console.log('\nNo CRM IDs or Phones could be resolved from this ticket.');
+        } else {
+          console.log(`\nAll Unique CRM IDs: ${crmIds.join(', ')}`);
         }
 
       } catch (error: unknown) {
