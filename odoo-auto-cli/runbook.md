@@ -4,19 +4,20 @@ This document describes how to use the `odoo-auto-cli` commands for processing O
 
 ## Commands
 
-| Operation | Command |
-|-----------|---------|
-| Read ticket content + extract CRM ID | `pnpm odoo crawl-ticket -t <ticketId>` |
-| Reply to a ticket with HTML template | `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>` |
-| Reply (preview only, no API call) | `pnpm odoo reply-ticket -t <ticketId> --template <templateFile> --dry-run` |
+| Operation                            | Command                                                                      |
+| ------------------------------------ | ---------------------------------------------------------------------------- |
+| Read ticket content + extract CRM ID | `pnpm odoo crawl-ticket -t <ticketId>`                                     |
+| Reply to a ticket with HTML template | `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>`           |
+| Reply (preview only, no API call)    | `pnpm odoo reply-ticket -t <ticketId> --template <templateFile> --dry-run` |
 
 ## Flow 1: Crawl Ticket (Read + Extract CRM ID)
 
 **When to use:** When you need to read an Odoo Helpdesk ticket's content and determine if it contains information about "not enrollment" (không enroll được), incorrect course tuition (học phí khóa học bị sai), incorrect product price (sai giá sản phẩm), or other allocation issues, and a CRM Lead ID for further processing (e.g., `pnpm allocation`).
 
 **Steps:**
+
 1. Run `pnpm odoo crawl-ticket -t <ticketId>`.
-2. Read the output. The ticket's `Name`, `Partner`, and `Description` will be printed.
+2. Read the output. The ticket's `Na/qme`, `Partner`, and `Description` will be printed.
 3. **Analyze the ticket description** to understand the actual issue. Determine the category:
    - **Allocation-related:** The description mentions problems like "không enroll được", "không hiển thị enroll", "không phân bổ được", "lỗi phân bổ", "allocation failed", "not enrolled", "học phí khóa học bị sai", "sai giá sản phẩm", "sai giá", or similar enrollment, pricing, or payment allocation failures.
    - **Other issues:** Any problem that does NOT involve enrollment, pricing errors, or allocation (e.g., UI bugs, login issues, data sync, etc.).
@@ -43,7 +44,7 @@ This document describes how to use the `odoo-auto-cli` commands for processing O
 6. If output says `Đã reply ticket <id> thành công!` → the reply was posted successfully.
 7. If an error occurs → report the error to the user immediately. Do NOT retry.
 
-> ⚠️ CRITICAL: Never run `pnpm odoo reply-ticket` without (1) having read `template/.template-description.json` and (2) receiving explicit user confirmation for the chosen template.
+> ⚠️ CRITICAL: Never run `pnpm odoo reply-ticket` without (1) having read `template/.template-description.json` and (2) receiving explicit user confirmation for the chosen template. Remember to select a template before aksing for confirming; there's no skipping this step.
 
 ## Available Templates
 
