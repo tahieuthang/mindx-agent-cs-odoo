@@ -10,7 +10,7 @@ function isLikelyOdooBotAuthor(authorId: unknown): boolean {
   if (!authorId || !Array.isArray(authorId)) return true;
   const name = String(authorId[1] ?? "").toLowerCase();
   if (!name) return true;
-  return name.includes("odoobot") || name.includes("public user") || name.includes("odoo bot") || (name.includes("odoo") && name.includes("bot"));
+  return name.includes("odoobot") || name.includes("public user") || name.includes("hà thanh tùng");
 }
 
 function isChatterPostType(messageType: unknown): boolean {

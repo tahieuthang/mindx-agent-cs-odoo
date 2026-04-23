@@ -26,19 +26,19 @@ class Logger {
     if (this.isInitialized) return;
     const dirs = ["pending", "classified", "completed", "failed"];
     for (const d of dirs) {
-      await fs.mkdir(path.join(this.logDir, d), { recursive: true }).catch(() => {});
+      await fs.mkdir(path.join(this.logDir, d), { recursive: true }).catch(() => { });
     }
     this.isInitialized = true;
   }
 
   /**
-   * Viết Master Log 1 lần duy nhất sau khi phân tích xong (Analyze Node)
+   * Write Master Log 1 time after Analyze Node completed
    */
   async info(ticketId: number | string, state: Partial<TicketStateType>) {
-    await this.initDirs(); // Đảm bảo folder đã tồn tại
+    await this.initDirs(); // Ensure folder exists
     const time = new Date().toISOString().replace("T", " ").substring(0, 19);
-    
-    // Rút gọn thông báo log
+
+    // Shorten log notification
     let summary = "";
     if (state.confidence && state.confidence >= 70) {
       const template = state.templateName ? state.templateName : "N/A";
@@ -54,22 +54,22 @@ class Logger {
   }
 
   /**
-   * Di chuyển file ticket JSON qua lại giữa các folder trạng thái
+   * Move ticket JSON file between status folders
    */
   async logState(ticketId: number, stage: Stage, state: Partial<TicketStateType>) {
     await this.initDirs();
     const filename = `ticket-${ticketId}.json`;
     const targetPath = path.join(this.logDir, stage, filename);
 
-    // Xóa file thừa ở các thư mục khác (Đảm bảo chỉ tồn tại 1 nơi)
+    // Delete redundant files in other folders (ensure only exists in one place)
     const otherStages: Stage[] = ["pending", "classified", "completed", "failed"];
     for (const s of otherStages) {
       if (s === stage) continue;
       const oldPath = path.join(this.logDir, s, filename);
-      await fs.unlink(oldPath).catch(() => {}); // catch ignore nếu file không tồn tại
+      await fs.unlink(oldPath).catch(() => { }); // catch ignore if file doesn't exist
     }
 
-    // Ghi file mới
+    // Write new file
     await fs.writeFile(targetPath, JSON.stringify(state, null, 2)).catch((err) => {
       console.error(`[Logger] Failed to write state file ${targetPath}:`, err);
     });

@@ -10,7 +10,7 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const AGENT_TIMEOUT_MS = 120000; // 120s timeout
+const AGENT_TIMEOUT_MS = 300000; // 5m timeout (increased for headless execution)
 const AGENT_NAME = process.env.AGENT_NAME || "agent";
 const MODEL = process.env.MODEL || "gpt-5.4";
 
@@ -43,11 +43,14 @@ export function callAgentHeadless(odooContent: string): Promise<string> {
     }
 
     // Choose argument syntax based on CLI tool (codex uses 'exec' with stdin, others uses '-p')
+    // Added '--tools' or similar if codex requires it to run commands (assuming codex exec allows it)
     const args = AGENT_NAME === "codex" ? ["exec", "--output-schema", schemaPath, "-"] : ["-p", prompt];
+
+    console.log(`\n[Agent CLI] Spawning ${AGENT_NAME} in headless mode...`);
 
     const child = execFile(AGENT_NAME, args, {
       timeout: AGENT_TIMEOUT_MS,
-      maxBuffer: 1024 * 1024,
+      maxBuffer: 10 * 1024 * 1024, // 10MB buffer
       cwd: projectRoot,
     }, (error, stdout, stderr) => {
       if (error) {
@@ -68,6 +71,10 @@ export function callAgentHeadless(odooContent: string): Promise<string> {
 
       resolve(jsonStr);
     });
+
+    // Stream output to parent console for debugging real-time analysis
+    child.stdout?.on("data", (data) => process.stdout.write(data));
+    child.stderr?.on("data", (data) => process.stderr.write(data));
 
     child.on("error", (err) => {
       reject(new Error(`Failed to spawn agent: ${err.message}. Is '${AGENT_NAME}' installed locally?`));

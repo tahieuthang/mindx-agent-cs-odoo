@@ -18,5 +18,6 @@ A single ticket might require BOTH allocation AND an email reply. For example, i
   "needsAllocation": boolean,
   "templateName": "filename.html or empty string",
   "confidence": 0-100,
-  "reasoning": "brief explanation"
+  "reasoning": "brief explanation",
+  "summary": "1-2 sentence summary of the ticket issue and context"
 }
