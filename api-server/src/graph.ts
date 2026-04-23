@@ -4,11 +4,12 @@ import { getCheckpointer } from "./checkpointer.js";
 import { preflightNode } from "./nodes/preflight.js";
 import { crawlNode } from "./nodes/crawl.js";
 import { analyzeNode } from "./nodes/analyze.js";
-import { autoAllocationNode } from "./nodes/autoAllocation.js";
+// autoAllocationNode removed — allocation is now handled by the headless Agent CLI
 import { reviewNode } from "./nodes/review.js";
 import { executeNode } from "./nodes/execute.js";
 import { changeStageNode } from "./nodes/changeStage.js";
 import { notifySlackNode } from "./nodes/notifySlack.js";
+import { markInProgressNode } from "./nodes/markInProgress.js";
 
 export async function buildGraph() {
   const checkpointer = await getCheckpointer();
@@ -17,8 +18,8 @@ export async function buildGraph() {
     .addNode("preflight", preflightNode)
     .addNode("crawl", crawlNode)
     .addNode("analyze", analyzeNode)
-    .addNode("auto_allocation", autoAllocationNode)
     .addNode("notify_slack", notifySlackNode)
+    .addNode("mark_in_progress", markInProgressNode)
     .addNode("review", reviewNode)
     .addNode("execute", executeNode)
     .addNode("change_stage", changeStageNode)
@@ -33,12 +34,12 @@ export async function buildGraph() {
         console.log(`\n[Graph ${state.ticketId}] Early exit: Confidence=${state.confidence}%, Template=${state.templateName}`);
         return "end";
       }
-      return "auto_allocation";
+      return "mark_in_progress";
     }, {
       end: END,
-      auto_allocation: "auto_allocation",
+      mark_in_progress: "mark_in_progress",
     })
-    .addEdge("auto_allocation", "notify_slack")
+    .addEdge("mark_in_progress", "notify_slack")
     .addEdge("notify_slack", "review")
     .addEdge("review", "execute")
     .addEdge("execute", "change_stage")
