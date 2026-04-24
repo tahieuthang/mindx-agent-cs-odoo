@@ -1,8 +1,8 @@
 // api-server/src/nodes/crawl.ts
 // Node 1: Crawl ticket content from Odoo and extract CRM ID
 
-import { executeKw, extractCrmIds, extractPhoneNumbers, stripHtml } from "odoo-auto-cli/src/helpers.js";
-import { getLeadIdByPhone } from "allocation-cli/src/lib/getLeadId.js";
+import { executeKw, extractCrmIds, extractPhoneNumbers, stripHtml } from 'odoo-auto-cli/dist/helpers.js';
+import { getLeadIdByPhone } from 'allocation-cli/dist/lib/getLeadId.js';
 import type { TicketStateType } from "../state.js";
 
 /**

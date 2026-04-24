@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 import { executeKw, extractCrmIds, extractPhoneNumbers, stripHtml } from '../helpers.js';
-import { getLeadIdByPhone } from 'allocation-cli/src/lib/getLeadId.js';
+import { getLeadIdByPhone } from 'allocation-cli/dist/lib/getLeadId.js';
 
 export function register(program: Command) {
   program

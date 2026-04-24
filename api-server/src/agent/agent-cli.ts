@@ -27,17 +27,27 @@ export function callAgentHeadless(odooContent: string): Promise<string> {
     // Project root is typically mindx-agent-cs-odoo-1.0.0
     const projectRoot = path.resolve(__dirname, "../../../");
 
-    const schemaPath = path.resolve(projectRoot, ".codex_schema.json");
-    if (AGENT_NAME === "codex" && !fs.existsSync(schemaPath)) {
+    const tmpDir = path.resolve(__dirname, "../tmp");
+    if (!fs.existsSync(tmpDir)) {
+      fs.mkdirSync(tmpDir, { recursive: true });
+    }
+    const schemaPath = path.resolve(tmpDir, ".codex_schema.json");
+    if (AGENT_NAME === "codex") {
       fs.writeFileSync(schemaPath, JSON.stringify({
         type: "object",
         properties: {
           needsAllocation: { type: "boolean" },
           templateName: { type: "string" },
           confidence: { type: "number" },
-          summary: { type: "string" }
+          summary: { type: "string" },
+          trendTags: {
+            type: "array",
+            items: {
+              type: "string"
+            }
+          }
         },
-        required: ["needsAllocation", "templateName", "confidence", "summary"],
+        required: ["needsAllocation", "templateName", "confidence", "summary", "trendTags"],
         additionalProperties: false
       }));
     }

@@ -1,4 +1,4 @@
-import { executeKw } from "odoo-auto-cli/src/helpers.js";
+import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
 import type { TicketStateType } from "../state.js";
 import dotenv from "dotenv";
 

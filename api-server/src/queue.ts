@@ -1,6 +1,6 @@
 import { Redis } from "ioredis";
 import { Queue, Worker } from "bullmq";
-import { connectOdoo } from "odoo-auto-cli/src/helpers.js";
+import { connectOdoo } from 'odoo-auto-cli/dist/helpers.js';
 import type { buildGraph } from "./graph.js";
 
 const connection = new Redis(process.env.REDIS_URL || "redis://:redis_password_here@localhost:6379", { maxRetriesPerRequest: null });

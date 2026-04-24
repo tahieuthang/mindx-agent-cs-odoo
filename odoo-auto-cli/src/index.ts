@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { Command } from 'commander';
 import { connectOdoo } from './helpers.js';
 import { register as registerCrawlTicket } from './commands/crawl-ticket.js';

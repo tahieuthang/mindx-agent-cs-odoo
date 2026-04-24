@@ -1,0 +1,9 @@
+ENROLLMENT_ISSUE: Cannot enroll, missing enroll button, allocation failed, pay-not-full.
+PRICING_ISSUE: Incorrect tuition fee, wrong product price.
+PAYMENT_DATE_ISSUE: Cannot select payment date, wrong order creation date.
+MAKE_ORDER_FAILED: Cannot create order, cannot add product, customer info not found.
+SYSTEM_SYNC_ISSUE: Syncing V2 to V1 accounts.
+COURSE_INACTIVE: Course is currently not active.
+DROPOUT_ISSUE: Cannot create drop-out ticket.
+RESALE_UPSALE_ISSUE: Cannot perform resale/upsale.
+LEAD_STATUS_CORRECTION: Sales selected wrong CRM lead status and requests moving lead to correct stage.

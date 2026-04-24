@@ -1,4 +1,4 @@
-import { executeKw, loadTemplate } from "odoo-auto-cli/src/helpers.js";
+import { executeKw, loadTemplate } from 'odoo-auto-cli/dist/helpers.js';
 import type { TicketStateType } from "../state.js";
 import { logger } from "../utils/logger.js";
 

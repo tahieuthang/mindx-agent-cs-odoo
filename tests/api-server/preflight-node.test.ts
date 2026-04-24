@@ -1,6 +1,6 @@
 import { vi, describe, beforeEach, it, expect } from "vitest";
 import { preflightNode } from "../../api-server/src/nodes/preflight.js";
-import { executeKw } from "odoo-auto-cli/src/helpers.js";
+import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
 
 vi.mock("odoo-auto-cli/src/helpers.js", () => ({
   executeKw: vi.fn(),
