@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { register as registerQuery } from "./commands/query.js";
+import { register as registerSyncTemplates } from "./commands/syncTemplatesDescription.js";
 
 const program = new Command();
 program
@@ -10,5 +11,6 @@ program
 
 // Register subcommands
 registerQuery(program);
+registerSyncTemplates(program);
 
 program.parseAsync(process.argv);

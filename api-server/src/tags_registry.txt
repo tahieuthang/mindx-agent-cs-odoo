@@ -7,3 +7,15 @@ COURSE_INACTIVE: Course is currently not active.
 DROPOUT_ISSUE: Cannot create drop-out ticket.
 RESALE_UPSALE_ISSUE: Cannot perform resale/upsale.
 LEAD_STATUS_CORRECTION: Sales selected wrong CRM lead status and requests moving lead to correct stage.
+
+TMS_LOGIN_ISSUE: Cannot log into TMS, blocking operational actions like bù công.
+CONTRACT_SIGNING_PENDING: Customer has signed contract but company signature is still pending.
+ATTENDANCE_MAKEUP_SUPPORT: Request support for make-up attendance when teachers cannot mark attendance in prior sessions.
+LEAD_PHONE_NUMBER_UPDATE: Request to change the primary phone number on an existing CRM lead.
+ADD_PAYMENT_UI_ERROR: CRM V1 add payment UI shows black screen or crashes during add payment flow.
+TMS_ATTENDANCE_STATUS_ERROR: TMS incorrectly marks on-time staff attendance as late and requires correction.
+LMS_ACCOUNT_DUPLICATE_EMAIL: Cannot create LMS account for new teacher because email is flagged as already existing/duplicate.
+BOOKING_CAMPUS_MISMATCH: Teacher booking fails because CRM lead is tied to wrong/canceled campus and cannot select correct campus.
+PAYMENT_PROGRESS_DISPLAY_ERROR: Lead shows incorrect paid percentage despite full payment and needs payment progress correction.
+CLASS_TERMINATION_REQUEST: Request to end/close a class due to temporary pause or reservation, with potential re-running later.
+TMS_STAFF_PROFILE_UPDATE: Request to update staff/employee profile information in TMS for HR administrative workflows.

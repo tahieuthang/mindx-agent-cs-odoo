@@ -71,6 +71,9 @@ importers:
       odoo-auto-cli:
         specifier: workspace:*
         version: link:../odoo-auto-cli
+      wiki-cli:
+        specifier: workspace:*
+        version: link:../wiki-cli
     devDependencies:
       '@types/express':
         specifier: ^5.0.0

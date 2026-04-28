@@ -1,8 +1,8 @@
 import { interrupt } from "@langchain/langgraph";
 import type { TicketStateType } from "../state.js";
 
-export async function reviewNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
-  console.log(`\n [Review ${state.ticketId}] Ticket #${state.ticketId}`);
+export async function humanCheck(state: TicketStateType): Promise<Partial<TicketStateType>> {
+  console.log(`\n [Human Check ${state.ticketId}] Ticket #${state.ticketId}`);
 
   if (!state.templateName) {
     console.log(`   No email template proposed — Auto-approving (no human review needed)`);

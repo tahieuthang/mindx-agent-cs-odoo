@@ -1,7 +1,12 @@
 import type { TicketStateType } from "../state.js";
 import { logger } from "../utils/logger.js";
 import { callAgentHeadless } from "../agent/agent-cli.js";
-
+/**
+ * 
+ * @param state 
+ * @returns 
+ */
+/*em Công đã ở đây*/
 export async function analyzeNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
   console.log(`\n[Analyze ${state.ticketId}] Classifying ticket #${state.ticketId}…`);
   const userMessage = `Ticket ID: ${state.ticketId}\nTicket Name: ${state.ticketName}\nCRM IDs: ${state.crmIds?.length ? state.crmIds.join(", ") : "NOT FOUND"}\nContent:\n${state.content}`;

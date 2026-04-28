@@ -5,9 +5,10 @@ import { preflightNode } from "./nodes/preflight.js";
 import { crawlNode } from "./nodes/crawl.js";
 import { analyzeNode } from "./nodes/analyze.js";
 // autoAllocationNode removed — allocation is now handled by the headless Agent CLI
-import { reviewNode } from "./nodes/review.js";
-import { executeNode } from "./nodes/execute.js";
-import { changeStageNode } from "./nodes/changeStage.js";
+import { humanCheck } from "./nodes/humanCheck.js";
+import { sendMail } from "./nodes/sendMail.js";
+import { markSolved } from "./nodes/markSolved.js";
+import { markNew } from "./nodes/markNew.js";
 import { notifySlackNode } from "./nodes/notifySlack.js";
 import { markInProgressNode } from "./nodes/markInProgress.js";
 
@@ -20,9 +21,10 @@ export async function buildGraph() {
     .addNode("analyze", analyzeNode)
     .addNode("notify_slack", notifySlackNode)
     .addNode("mark_in_progress", markInProgressNode)
-    .addNode("review", reviewNode)
-    .addNode("execute", executeNode)
-    .addNode("change_stage", changeStageNode)
+    .addNode("human_check", humanCheck)
+    .addNode("send_mail", sendMail)
+    .addNode("mark_solved", markSolved)
+    .addNode("mark_new", markNew)
     .addEdge(START, "preflight")
     .addConditionalEdges("preflight", (state) => (state.preflightSkipped ? "end" : "crawl"), {
       end: END,
@@ -40,13 +42,17 @@ export async function buildGraph() {
       mark_in_progress: "mark_in_progress",
     })
     .addEdge("mark_in_progress", "notify_slack")
-    .addEdge("notify_slack", "review")
-    .addEdge("review", "execute")
-    .addEdge("execute", "change_stage")
-    .addEdge("change_stage", END);
+    .addEdge("notify_slack", "human_check")
+    .addConditionalEdges("human_check", (state) => (state.isApproved ? "send_mail" : "mark_new"), {
+      send_mail: "send_mail",
+      mark_new: "mark_new"
+    })
+    .addEdge("send_mail", "mark_solved")
+    .addEdge("mark_solved", END)
+    .addEdge("mark_new", END);
 
   const graph = builder.compile({ checkpointer });
 
-  console.log("LangGraph compiled with 8 nodes successfully");
+  console.log("LangGraph compiled with 9 nodes successfully");
   return graph;
 }
