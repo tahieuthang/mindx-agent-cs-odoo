@@ -8,7 +8,7 @@ export function register(program: Command) {
     .option("-i, --index <id>", "Fetch from Cloud by Index (e.g., 8.1)")
     .option("-t, --template-name <searchName>", "Fetch from Cloud by Template Name (e.g., drop-out)")
     .action(async (options) => {
-      // Lấy query từ option nào được truyền vào
+      // Get query from option
       const query = options.index || options.templateName;
 
       if (query) {
@@ -28,7 +28,7 @@ export function register(program: Command) {
         return;
       }
 
-      // Nếu không có option nào, hiển thị help
+      // If no option is provided, show help
       program.help();
     });
 }

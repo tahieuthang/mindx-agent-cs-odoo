@@ -7,6 +7,8 @@ COURSE_INACTIVE: Course is currently not active.
 DROPOUT_ISSUE: Cannot create drop-out ticket.
 RESALE_UPSALE_ISSUE: Cannot perform resale/upsale.
 LEAD_STATUS_CORRECTION: Sales selected wrong CRM lead status and requests moving lead to correct stage.
+CONTRACT_PRICE_ERROR: Contract shows incorrect pricing (usually higher than expected) due to issues like missing coupon application or incorrect calculation.
+
 
 TMS_LOGIN_ISSUE: Cannot log into TMS, blocking operational actions like bù công.
 CONTRACT_SIGNING_PENDING: Customer has signed contract but company signature is still pending.
@@ -19,3 +21,20 @@ BOOKING_CAMPUS_MISMATCH: Teacher booking fails because CRM lead is tied to wrong
 PAYMENT_PROGRESS_DISPLAY_ERROR: Lead shows incorrect paid percentage despite full payment and needs payment progress correction.
 CLASS_TERMINATION_REQUEST: Request to end/close a class due to temporary pause or reservation, with potential re-running later.
 TMS_STAFF_PROFILE_UPDATE: Request to update staff/employee profile information in TMS for HR administrative workflows.
+TMS_PERMISSION_APPROVAL_ISSUE: TMS does not show required approval/permission rights for staff workflows.
+OUTLOOK_PASSWORD_RESET_REQUEST: User can log in on desktop but fails on phone due to wrong password and requests password reset.
+PAYMENT_COMPONENT_CREATION_FAILED: Cannot create additional payment component/item in CRM (e.g., royalty fee setup).
+CLASS_RERUN_REQUEST_LIMIT: Cannot re-run class because approved re-running request limit is reached, blocking re-enrollment.
+EMAIL_DOMAIN_MIGRATION_REQUEST: Request to change company email domain/account suffix (e.g., .net.vn to .com.vn) for internal system access.
+PRODUCT_CODE_CHANGE_REQUEST: Request to correct or change product code/learning path on an existing CRM lead while tuition remains unchanged.
+CRM_BU_PERMISSION_MIGRATION: Request to create/move users into a BU and grant CRM operational permissions such as add payment.
+CONTRACT_SEND_FAILED: Cannot send contract to parent/customer from CRM due to system error.
+SYSTEM_ACCOUNT_ACCESS_ISSUE: New or existing staff cannot access required internal systems (TMS, LMS, CRM) and need account provisioning or permission setup.
+ROOM_BOOKING_TIME_JUMP: Room booking schedule jumps to incorrect class times in Crystal.
+CLASS_ENROLLMENT_SYNC_ERROR: Student successfully enrolled but does not appear in class list due to CRM/LMS sync or slot enrollment inconsistency.
+CLASS_SESSION_DELETION_REQUEST: Request to delete a class session after accidental attendance marking blocks schedule deletion.
+CRM_CALL_FUNCTION_FAILED: Sales user cannot perform outbound calls in CRM even after browser troubleshooting.
+ADD_PAYMENT_CONFIRMATION_FAILED: Add payment entries are created but accounting cannot confirm/approve them in CRM.
+PAYMENT_DELETION_REQUEST: Request to delete/remove an incorrectly added payment entry in CRM.
+INSTALLMENT_CODE_REMOVAL_REQUEST: Request to remove incorrect installment/payment plan code on CRM lead or order.
+LMS_COURSE_CRITERIA_CORRECTION: Request to correct class course mapping and evaluation criteria on LMS.

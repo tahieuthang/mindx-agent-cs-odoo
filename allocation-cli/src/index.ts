@@ -5,6 +5,7 @@ import {
   getOrder,
   updatePayment,
   resetPayment,
+  type AllocationState
 } from "./lib/allocation.js";
 
 import {
@@ -69,6 +70,11 @@ async function main() {
 
   console.log(`\n--- Phase 2: Update allocations with amounts ---`);
   const results: string[] = [];
+  const allocationState: AllocationState = {
+    totalValidPaymentAmountSoFar: 0,
+    globalAllocatedSoFarPerItem: new Array(order.productItemIds.length).fill(0)
+  };
+
   for (const [i, payment] of payments.entries()) {
     const result = await updatePayment(
       args.leadId,
@@ -79,7 +85,8 @@ async function main() {
       payments.length,
       args.crmVersion,
       (msg) => console.log(msg),
-      args.dryRun
+      args.dryRun,
+      allocationState
     );
     results.push(result);
   }

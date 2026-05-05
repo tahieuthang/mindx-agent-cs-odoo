@@ -54,7 +54,7 @@ MONGODB_URI="mongodb+srv://..."
 REDIS_URL="redis://localhost:6379"
 
 # Agent Config
-AGENT_NAME="agent"
+AGENT_NAME="agent" || "codex"
 
 # Azure Wiki (Optional)
 AZURE_ORG="techkids"
@@ -71,7 +71,36 @@ PORT=3000
 
 ## Quick Start
 
-Install dependencies:
+### 1. Install Global Prerequisites
+
+**Install pnpm:**
+```bash
+npm install -g pnpm
+```
+
+**Install Codex CLI:** (starts with `codex` command)
+```bash
+npm i -g @openai/codex@latest
+```
+
+**Install Cursor CLI:** (starts with `agent` command)
+```bash
+curl https://cursor.com/install -fsS | bash
+```
+
+**Install and Run Redis:**
+You can install Redis locally via `apt`:
+```bash
+sudo apt update
+sudo apt install redis-server
+sudo systemctl start redis-server
+```
+*Alternatively, run via Docker:*
+```bash
+docker run -d --name redis-server -p 6379:6379 redis:latest
+```
+
+### 2. Install Project Dependencies
 
 ```bash
 pnpm install

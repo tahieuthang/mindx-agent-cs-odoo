@@ -2,6 +2,7 @@
 import { Command } from "commander";
 import { register as registerQuery } from "./commands/query.js";
 import { register as registerSyncTemplates } from "./commands/syncTemplatesDescription.js";
+import { register as registerPullTemplates } from "./commands/pullTemplatesDescription.js";
 
 const program = new Command();
 program
@@ -12,5 +13,6 @@ program
 // Register subcommands
 registerQuery(program);
 registerSyncTemplates(program);
+registerPullTemplates(program);
 
 program.parseAsync(process.argv);
