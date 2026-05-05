@@ -4,7 +4,7 @@
  * (Codex/Cursor) during the `analyze` step, guided by .agent/skills/allocation/SKILL.md.
  * This file is kept for rollback reference only. Do NOT re-import into graph.ts.
  */
-import { readCrmToken, getOrder, resetPayment, updatePayment } from "allocation-cli/src/lib/allocation.js";
+import { readCrmToken, getOrder, resetPayment, updatePayment } from 'allocation-cli/dist/lib/allocation.js';
 import type { TicketStateType } from "../state.js";
 
 export async function autoAllocationNode(state: TicketStateType): Promise<Partial<TicketStateType>> {

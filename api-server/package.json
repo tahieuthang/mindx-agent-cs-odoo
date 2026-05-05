@@ -22,7 +22,8 @@
     "express": "^5.1.0",
     "ioredis": "^5.10.1",
     "mongodb": "^6.12.0",
-    "odoo-auto-cli": "workspace:*"
+    "odoo-auto-cli": "workspace:*",
+    "wiki-cli": "workspace:*"
   },
   "devDependencies": {
     "@types/express": "^5.0.0"

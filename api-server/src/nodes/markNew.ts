@@ -1,22 +1,22 @@
-import { executeKw } from "odoo-auto-cli/src/helpers.js";
+import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
 import type { TicketStateType } from "../state.js";
 
-export async function changeStageNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
-  if (!state.templateName || !state.isApproved) {
+export async function markNew(state: TicketStateType): Promise<Partial<TicketStateType>> {
+  if (state.isApproved) {
     return {};
   }
 
-  console.log(`\n [Change Stage ${state.ticketId}] Ticket #${state.ticketId}`);
+  console.log(`\n [Mark New ${state.ticketId}] Ticket #${state.ticketId}`);
 
   try {
-    // Check stage Solved ID
+    // Check stage New ID
     const stages = await executeKw('helpdesk.stage', 'search_read', [
-      [[['name', '=', 'Solved']]],
+      [[['name', '=', 'New']]],
       { fields: ['id'], limit: 1 },
     ]);
 
     if (!stages || stages.length === 0) {
-      const msg = `Not found stage "Solved" in Odoo system.`;
+      const msg = `Not found stage "New" in Odoo system.`;
       console.error(`   >>> Error: ${msg}`);
       return { result: (state.result ? state.result + " | " : "") + msg };
     }
@@ -29,9 +29,9 @@ export async function changeStageNode(state: TicketStateType): Promise<Partial<T
     ]);
 
     if (isSuccess) {
-      console.log(`   >>> Ticket stage changed to "Đã xử lý"!`);
+      console.log(`   >>> Ticket stage changed to "New"!`);
       return {
-        result: (state.result ? state.result + " | " : "") + `Stage changed to Solved`
+        result: (state.result ? state.result + " | " : "") + `Stage changed to New`
       };
     } else {
       console.log(`   >>> Cannot change stage of ticket ${state.ticketId}`);

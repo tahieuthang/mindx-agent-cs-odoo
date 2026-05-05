@@ -2,7 +2,7 @@ import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { ANALYZE_SYSTEM_PROMPT } from "./prompt.js";
+import { getAnalyzeSystemPrompt } from "./prompt.js";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -20,31 +20,42 @@ const MODEL = process.env.MODEL || "gpt-5.4";
  * @param odooContent Ticket details as a string
  * @returns JSON string emitted by the CLI agent
  */
-export function callAgentHeadless(odooContent: string): Promise<string> {
-  const prompt = `${ANALYZE_SYSTEM_PROMPT}\n\n---\nClassify the following ticket content. Reply ONLY with a JSON object, no other text:\n\n${odooContent.slice(0, 4000)}`;
+export async function callAgentHeadless(odooContent: string): Promise<string> {
+  const systemPrompt = await getAnalyzeSystemPrompt();
+  const prompt = `${systemPrompt}\n\n---\nClassify the following ticket content. Reply ONLY with a JSON object, no other text:\n\n${odooContent.slice(0, 4000)}`;
 
   return new Promise((resolve, reject) => {
     // Project root is typically mindx-agent-cs-odoo-1.0.0
     const projectRoot = path.resolve(__dirname, "../../../");
 
-    const schemaPath = path.resolve(projectRoot, ".codex_schema.json");
-    if (AGENT_NAME === "codex" && !fs.existsSync(schemaPath)) {
+    const tmpDir = path.resolve(__dirname, "../tmp");
+    if (!fs.existsSync(tmpDir)) {
+      fs.mkdirSync(tmpDir, { recursive: true });
+    }
+    const schemaPath = path.resolve(tmpDir, ".codex_schema.json");
+    if (AGENT_NAME === "codex") {
       fs.writeFileSync(schemaPath, JSON.stringify({
         type: "object",
         properties: {
           needsAllocation: { type: "boolean" },
           templateName: { type: "string" },
           confidence: { type: "number" },
-          summary: { type: "string" }
+          summary: { type: "string" },
+          trendTags: {
+            type: "array",
+            items: {
+              type: "string"
+            }
+          }
         },
-        required: ["needsAllocation", "templateName", "confidence", "summary"],
+        required: ["needsAllocation", "templateName", "confidence", "summary", "trendTags"],
         additionalProperties: false
       }));
     }
 
     // Choose argument syntax based on CLI tool (codex uses 'exec' with stdin, others uses '-p')
     // Added '--tools' or similar if codex requires it to run commands (assuming codex exec allows it)
-    const args = AGENT_NAME === "codex" ? ["exec", "--output-schema", schemaPath, "-"] : ["-p", prompt];
+    const args = AGENT_NAME === "codex" ? ["exec", "--output-schema", schemaPath, "-"] : ["-f", "-p", prompt];
 
     console.log(`\n[Agent CLI] Spawning ${AGENT_NAME} in headless mode...`);
 

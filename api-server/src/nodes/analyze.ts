@@ -1,8 +1,12 @@
-import { executeKw } from "odoo-auto-cli/src/helpers.js";
 import type { TicketStateType } from "../state.js";
 import { logger } from "../utils/logger.js";
 import { callAgentHeadless } from "../agent/agent-cli.js";
-
+/**
+ * 
+ * @param state 
+ * @returns 
+ */
+/*em Công đã ở đây*/
 export async function analyzeNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
   console.log(`\n[Analyze ${state.ticketId}] Classifying ticket #${state.ticketId}…`);
   const userMessage = `Ticket ID: ${state.ticketId}\nTicket Name: ${state.ticketName}\nCRM IDs: ${state.crmIds?.length ? state.crmIds.join(", ") : "NOT FOUND"}\nContent:\n${state.content}`;
@@ -49,6 +53,7 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
     payload,
     isApproved: false,
     agentSummary: parsed.summary || "AI could not generate a summary.",
+    trendTags: Array.isArray(parsed.trendTags) ? parsed.trendTags : [],
   };
 
   const combinedState = { ...state, ...newState };
@@ -56,6 +61,10 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
 
   await logger.logState(state.ticketId, stage, combinedState);
   await logger.info(state.ticketId, combinedState);
+
+  if (newState.trendTags && newState.trendTags.length > 0 && newState.confidence! > 70) {
+    await logger.logTrendTags(state.ticketId, newState.trendTags);
+  }
 
   return newState;
 }

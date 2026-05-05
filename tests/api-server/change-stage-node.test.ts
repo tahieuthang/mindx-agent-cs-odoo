@@ -1,5 +1,5 @@
 import { changeStageNode } from "../../api-server/src/nodes/changeStage.js";
-import { executeKw } from "odoo-auto-cli/src/helpers.js";
+import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
 
 vi.mock("odoo-auto-cli/src/helpers.js", () => ({
   executeKw: vi.fn(),

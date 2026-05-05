@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getWikiPage } from 'wiki-cli/dist/helpers.js';
 
 dotenv.config();
 
@@ -61,14 +62,22 @@ export async function executeKw(model: string, method: string, args: any[]): Pro
 }
 
 /**
- * Load template file content from the template/ directory.
+ * Fetch template content from Azure Wiki and extract the HTML block.
  */
-export function loadTemplate(filePath: string): string {
-  const base = path.resolve(__dirname, "../../template");
-  const candidates = [path.join(base, filePath), path.join(base, `${filePath}.html`)];
-  const templateFilePath = candidates.find((p) => fs.existsSync(p));
-  if (!templateFilePath) throw new Error(`Template not found: ${filePath} or ${filePath}.html`);
-  return fs.readFileSync(templateFilePath, "utf-8");
+export async function loadTemplate(templateName: string): Promise<string> {
+  const data = await getWikiPage(templateName);
+  if (!data) {
+    throw new Error(`Template not found on Wiki: ${templateName}`);
+  }
+
+  // Extract the HTML block if it is wrapped in markdown ```html ... ```
+  const match = data.markdown.match(/```html\s*([\s\S]*?)\s*```/i);
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+
+  // Fallback to the raw markdown if no html block is found
+  return data.markdown;
 }
 
 /**

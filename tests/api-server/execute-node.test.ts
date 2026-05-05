@@ -1,5 +1,5 @@
 import { executeNode } from "../../api-server/src/nodes/execute.js";
-import { executeKw, loadTemplate } from "odoo-auto-cli/src/helpers.js";
+import { executeKw, loadTemplate } from 'odoo-auto-cli/dist/helpers.js';
 
 vi.mock("odoo-auto-cli/src/helpers.js", () => ({
   executeKw: vi.fn(),

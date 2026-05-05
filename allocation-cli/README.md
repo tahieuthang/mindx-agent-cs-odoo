@@ -13,13 +13,13 @@ pnpm install
 Run from this directory:
 
 ```bash
-pnpm start [options]
+pnpm allocation [options]
 ```
 
 Or from the workspace root:
 
 ```bash
-pnpm allocate [options]
+pnpm allocation [options]
 ```
 
 ## Options
@@ -27,21 +27,23 @@ pnpm allocate [options]
 | Option | Required | Description |
 |---|---|---|
 | `--lead-id <leadId>` | Yes | CRM lead ID to process |
+| `--crm-token <token>`| No | Override CRM token (reads from env if omitted) |
+| `--crm-version <v>`  | No | `v1` or `v2` (default: `v2`) |
 | `--dry-run` | No | Print payloads without calling the API |
 
 ## Example
 
 ```bash
-pnpm allocate --lead-id "LEAD-ID"
+pnpm allocation --lead-id "LEAD-ID"
 
 # Preview without making changes
-pnpm allocate --lead-id "LEAD-ID" --dry-run
+pnpm allocation --lead-id "LEAD-ID" --dry-run
 ```
 
-## Scripts
+## Structure
 
-| File | Description |
+| File / Folder | Description |
 |---|---|
-| `src/crm-v2-all-payment.ts` | Main entry — updates all payments for a lead (current version) |
-| `src/crm-v2.ts` | Updates a single payment by index |
-| `src/crm-v1.ts` | Legacy v1 CRM API version |
+| `src/index.ts` | Main CLI entry point — orchestrates the reset and update phases |
+| `src/lib/allocation.ts` | Core allocation logic handling API calls for CRM V1 & V2 |
+| `src/lib/savePrice.ts` | Helper logic for saving price properties |

@@ -9,6 +9,7 @@ class Logger {
   private static instance: Logger;
   private logDir = path.join(process.cwd(), "logs");
   private appLogPath = path.join(this.logDir, "app.log");
+  private trendLogPath = path.join(this.logDir, "trend_analysis.jsonl");
   private isInitialized = false;
 
   private constructor() {
@@ -72,6 +73,21 @@ class Logger {
     // Write new file
     await fs.writeFile(targetPath, JSON.stringify(state, null, 2)).catch((err) => {
       console.error(`[Logger] Failed to write state file ${targetPath}:`, err);
+    });
+  }
+
+  /**
+   * Write to a dedicated JSON Lines file for easy trend analysis
+   */
+  async logTrendTags(ticketId: number | string, tags: string[]) {
+    await this.initDirs();
+    if (!tags || tags.length === 0) return;
+    
+    const time = new Date().toISOString();
+    const entry = JSON.stringify({ ticketId, time, tags }) + "\n";
+    
+    await fs.appendFile(this.trendLogPath, entry).catch((err) => {
+      console.error(`[Logger] Failed to write trend analysis log:`, err);
     });
   }
 }

@@ -29,7 +29,7 @@ export function register(program: Command) {
         console.log(`Ticket found: [${ticket.id}] ${ticket.name}`);
 
         // 2. Load HTML template
-        const body = loadTemplate(templateName);
+        const body = await loadTemplate(templateName);
 
         const payload = {
           model: 'helpdesk.ticket',

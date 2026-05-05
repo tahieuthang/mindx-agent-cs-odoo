@@ -1,5 +1,5 @@
 import { autoAllocationNode } from "../../api-server/src/nodes/autoAllocation.js";
-import { readCrmToken, getOrder, resetPayment, updatePayment } from "allocation-cli/src/lib/allocation.js";
+import { readCrmToken, getOrder, resetPayment, updatePayment } from 'allocation-cli/dist/lib/allocation.js';
 
 vi.mock("allocation-cli/src/lib/allocation.js", () => ({
   readCrmToken: vi.fn(),

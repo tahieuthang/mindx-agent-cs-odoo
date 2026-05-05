@@ -1,14 +1,15 @@
 # MindX CRM Hybrid Agent
 
-Monorepo for Odoo Helpdesk automation using LangGraph, Express, and CLI tools.
+Monorepo for Odoo Helpdesk automation using LangGraph, Headless Agent CLI, Express, and local tools.
 
 ## Project Structure
 
 ```text
 .
-├── api-server/         # Webhook API + LangGraph orchestration
-├── odoo-auto-cli/      # Odoo helper CLI commands
-├── allocation-cli/     # CRM allocation CLI commands
+├── api-server/         # Express server, Redis queue, and LangGraph orchestration
+├── odoo-auto-cli/      # Odoo XML-RPC helpers and template loader
+├── allocation-cli/     # CRM payment allocation CLI
+├── wiki-cli/           # Azure DevOps Wiki search tool
 ├── tests/              # Jest test suites
 ├── .env.example
 ├── pnpm-workspace.yaml
@@ -21,8 +22,9 @@ For detailed workflow and API behavior, see `api-server/README.md`.
 
 - Node.js 20+
 - pnpm 10+
-- MongoDB
-- OpenAI API key
+- MongoDB (for LangGraph checkpointer)
+- Redis (for ticket polling & queueing)
+- Agent CLI (`agent` tool installed locally for headless ticket classification)
 - Odoo credentials
 - CRM token
 
@@ -46,9 +48,18 @@ DB="<your-database>"
 USER_NAME="<your-email>"
 API_KEY="<your-odoo-api-key>"
 
-# AI + Checkpoint
+# AI + Storage
 OPENAI_API_KEY="sk-..."
 MONGODB_URI="mongodb+srv://..."
+REDIS_URL="redis://localhost:6379"
+
+# Agent Config
+AGENT_NAME="agent" || "codex"
+
+# Azure Wiki (Optional)
+AZURE_ORG="techkids"
+AZURE_PROJECT="mindx-cs-wiki"
+AZURE_PAT="your-azure-personal-access-token"
 
 # Slack (optional)
 SLACK_BOT_TOKEN="xoxb-..."
@@ -60,30 +71,57 @@ PORT=3000
 
 ## Quick Start
 
-Install dependencies:
+### 1. Install Global Prerequisites
+
+**Install pnpm:**
+```bash
+npm install -g pnpm
+```
+
+**Install Codex CLI:** (starts with `codex` command)
+```bash
+npm i -g @openai/codex@latest
+```
+
+**Install Cursor CLI:** (starts with `agent` command)
+```bash
+curl https://cursor.com/install -fsS | bash
+```
+
+**Install and Run Redis:**
+You can install Redis locally via `apt`:
+```bash
+sudo apt update
+sudo apt install redis-server
+sudo systemctl start redis-server
+```
+*Alternatively, run via Docker:*
+```bash
+docker run -d --name redis-server -p 6379:6379 redis:latest
+```
+
+### 2. Install Project Dependencies
 
 ```bash
 pnpm install
 ```
 
-Run API server:
+Run API server (starts watcher + queue + express):
 
 ```bash
-pnpm api
-```
-
-Run Odoo CLI:
-
-```bash
-pnpm odoo crawl-ticket -t <ticketId>
-pnpm odoo reply-ticket -t <ticketId> --template <templateFile>
-pnpm odoo resolve-ticket -t <ticketId>
+pnpm api-dev
 ```
 
 Run Allocation CLI:
 
 ```bash
 pnpm allocation --lead-id <leadId> [--crm-version v1|v2] [--dry-run]
+```
+
+Run Wiki CLI:
+
+```bash
+pnpm wiki query "<templateName>"
 ```
 
 ## Build and Test

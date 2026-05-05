@@ -1,19 +1,29 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { getWikiPage } from "wiki-cli/dist/helpers.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const runbookPath = fileURLToPath(new URL("../../runbook-auto.md", import.meta.url));
-const templateDescPath = fileURLToPath(
-  new URL("../../../template/.template-description.json", import.meta.url),
-);
 
-function readPromptSources(): { runbook: string; templateDescriptions: string } {
+async function readPromptSources(): Promise<{ runbook: string; templateDescriptions: string }> {
+  let templateDescriptions = "Failed to load template-description from wiki.";
+  try {
+    const data = await getWikiPage("template-description");
+    if (data) {
+      templateDescriptions = data.markdown;
+    } else {
+      console.warn("   >>> Wiki query returned null for 'template-description'");
+    }
+  } catch (e: any) {
+    console.error("   >>> Failed to fetch template-description from wiki:", e.message || e);
+  }
+
   return {
     runbook: fs.readFileSync(runbookPath, "utf-8"),
-    templateDescriptions: fs.readFileSync(templateDescPath, "utf-8"),
+    templateDescriptions,
   };
 }
 
@@ -53,8 +63,8 @@ function buildSkillManifest(): string {
   return entries.length > 0 ? entries.join("\n") : "(none)";
 }
 
-export function buildAnalyzeSystemPrompt(): string {
-  const { runbook, templateDescriptions } = readPromptSources();
+export async function getAnalyzeSystemPrompt(): Promise<string> {
+  const { runbook, templateDescriptions } = await readPromptSources();
   const skillManifest = buildSkillManifest();
 
   return `You are a customer-support ticket classifier and autonomous action executor for MindX CRM.
@@ -78,5 +88,3 @@ ${skillManifest}
 You are fully autonomous. Read the specific skill and run it immediately if needed. 
 Output ONLY the final JSON. No extra text, no markdown fences.`;
 }
-
-export const ANALYZE_SYSTEM_PROMPT = buildAnalyzeSystemPrompt();

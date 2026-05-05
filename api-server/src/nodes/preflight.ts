@@ -1,4 +1,4 @@
-import { executeKw } from "odoo-auto-cli/src/helpers.js";
+import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
 import type { TicketStateType } from "../state.js";
 
 function stageNameIncludesNew(stageId: [number, string] | false | undefined): boolean {
@@ -10,7 +10,7 @@ function isLikelyOdooBotAuthor(authorId: unknown): boolean {
   if (!authorId || !Array.isArray(authorId)) return true;
   const name = String(authorId[1] ?? "").toLowerCase();
   if (!name) return true;
-  return name.includes("odoobot") || name.includes("public user") || name.includes("hà thanh tùng");
+  return name.includes("odoobot") || name.includes("public user");
 }
 
 function isChatterPostType(messageType: unknown): boolean {

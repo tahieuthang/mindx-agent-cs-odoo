@@ -138,10 +138,16 @@ export async function getOrder(leadId: string, crmToken: string, crmVersion: Crm
   };
 }
 
+export type AllocationState = {
+  totalValidPaymentAmountSoFar: number;
+  globalAllocatedSoFarPerItem: number[];
+};
+
 export function buildAllocations(
   payment: Payment,
   productItemIds: string[],
   productItemPrices: number[],
+  state?: AllocationState
 ): PaymentAllocation[] {
   let totalProductItemPrice = 0;
   for (const productPrice of productItemPrices) {
@@ -150,13 +156,59 @@ export function buildAllocations(
 
   let allocatedAmountSoFar = 0;
 
+  const isInvalid = payment.status === "CANCELLED" || payment.status === "canceled" || payment.status === "denied" || payment.status === "DENIED";
+
+  if (isInvalid) {
+    return productItemIds.flatMap((id) => [
+      { productItemId: id, amount: 0, purpose: "PRODUCT_ITEM_PRICE" },
+      { productItemId: id, amount: 0, purpose: "TRANSFER_FEE" },
+    ]);
+  }
+
+  // If state is provided, use cumulative logic across payments
+  if (state) {
+    const currentState = state;
+    currentState.totalValidPaymentAmountSoFar += payment.amount;
+    let allocatedAmountSoFarForThisPayment = 0;
+
+    return productItemIds.flatMap((id, index) => {
+      let amount: number;
+      const isLastItem = index === productItemIds.length - 1;
+
+      if (productItemIds.length === 1) {
+        amount = payment.amount;
+      } else if (isLastItem) {
+        // Enforce total payment sum is exactly matched
+        amount = payment.amount - allocatedAmountSoFarForThisPayment;
+      } else {
+        const productPrice = productItemPrices[index] || 0;
+        const exactNumerator = currentState.totalValidPaymentAmountSoFar * productPrice;
+        const exactCumulative = totalProductItemPrice > 0
+          ? exactNumerator / totalProductItemPrice
+          : currentState.totalValidPaymentAmountSoFar / productItemIds.length;
+
+        const targetCumulativeAmount = Math.round(exactCumulative);
+        const currentGlobalItemAllocated = currentState.globalAllocatedSoFarPerItem[index] ?? 0;
+        amount = targetCumulativeAmount - currentGlobalItemAllocated;
+      }
+
+      const currentGlobalItemAllocated = currentState.globalAllocatedSoFarPerItem[index] ?? 0;
+      currentState.globalAllocatedSoFarPerItem[index] = currentGlobalItemAllocated + amount;
+      allocatedAmountSoFarForThisPayment += amount;
+
+      return [
+        { productItemId: id, amount, purpose: "PRODUCT_ITEM_PRICE" },
+        { productItemId: id, amount: 0, purpose: "TRANSFER_FEE" },
+      ];
+    });
+  }
+
+  // Fallback to independent payment logic
   return productItemIds.flatMap((id, index) => {
     let amount: number;
     const isLastItem = index === productItemIds.length - 1;
 
-    if (payment.status === "CANCELLED" || payment.status === "canceled" || payment.status === "denied" || payment.status === "DENIED") {
-      amount = 0;
-    } else if (productItemIds.length === 1) {
+    if (productItemIds.length === 1) {
       amount = payment.amount;
     } else {
       if (isLastItem) {
@@ -246,10 +298,11 @@ export async function updatePayment(
   total: number,
   crmVersion: CrmVersion = "v2",
   onProgress?: (msg: string) => void,
-  isDryRun: boolean = false
+  isDryRun: boolean = false,
+  state?: AllocationState
 ): Promise<string> {
   const isLastPayment = index === total - 1;
-  const paymentAllocations = buildAllocations(payment, order.productItemIds, order.productItemPrices);
+  const paymentAllocations = buildAllocations(payment, order.productItemIds, order.productItemPrices, state);
 
   const payload = { leadId, paymentId: payment.id, paymentAllocations };
 

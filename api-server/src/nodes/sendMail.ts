@@ -1,26 +1,20 @@
-import { executeKw, loadTemplate } from "odoo-auto-cli/src/helpers.js";
+import { executeKw, loadTemplate } from 'odoo-auto-cli/dist/helpers.js';
 import type { TicketStateType } from "../state.js";
 import { logger } from "../utils/logger.js";
 
-export async function executeNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
+export async function sendMail(state: TicketStateType): Promise<Partial<TicketStateType>> {
   if (!state.templateName) {
     return {};
   }
 
-  console.log(`\n [Execute Email ${state.ticketId}] Ticket #${state.ticketId}`);
+  console.log(`\n [Send Mail ${state.ticketId}] Ticket #${state.ticketId}`);
 
-  if (!state.isApproved) {
-    console.log("   Not approved — skipping email");
-    const newState = { result: (state.result ? state.result + " | " : "") + "Email rejected by human" };
-    await logger.logState(state.ticketId, "completed", { ...state, ...newState });
-    return newState;
-  }
 
   try {
     const templateName = state.templateName;
     console.log(`   Sending template: ${templateName}`);
 
-    const body = loadTemplate(templateName);
+    const body = await loadTemplate(templateName);
 
     const payload = {
       model: "helpdesk.ticket",

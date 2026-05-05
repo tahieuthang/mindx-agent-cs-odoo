@@ -1,5 +1,5 @@
 import { crawlNode } from "../../api-server/src/nodes/crawl.js";
-import { executeKw, extractCrmIds, stripHtml } from "odoo-auto-cli/src/helpers.js";
+import { executeKw, extractCrmIds, stripHtml } from 'odoo-auto-cli/dist/helpers.js';
 
 const getLeadIdByPhoneMock = vi.hoisted(() => vi.fn());
 

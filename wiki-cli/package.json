@@ -1,0 +1,28 @@
+{
+  "name": "wiki-cli",
+  "version": "1.0.0",
+  "description": "MindX Wiki Hub - Simplified",
+  "type": "module",
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./dist/*": "./dist/*"
+  },
+  "bin": {
+    "wiki": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "wiki": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "axios": "^1.8.1",
+    "commander": "^14.0.3",
+    "dotenv": "^17.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.2"
+  }
+}
