@@ -36,8 +36,9 @@ For ALL MindX CRM operations, you MUST run the pnpm commands below from the work
 | Crawl Odoo ticket + extract CRM ID | `pnpm odoo crawl-ticket -t <ticketId>` |
 | Reply on Odoo ticket thread | `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>` |
 | Change stage odoo ticket | `pnpm odoo change-stage -t <ticketId>` |
+| Fetch email template descriptions | `pnpm wiki query -t template-description` |
 
 ## Available Email Templates
 
 To accurately select or propose an email template, DO NOT guess based on filenames.
-You MUST read the JSON registry file at `template/.template-description.json`. This dictionary describes the exact business logic and conditions for using each `.html` file. Base your proposal strictly on these descriptions.
+You MUST run the command `pnpm wiki query -t template-description` to fetch the template dictionary from Azure Wiki. This dictionary describes the exact business logic and conditions for using each `.html` file. Base your proposal strictly on these descriptions.

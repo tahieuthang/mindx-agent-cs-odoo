@@ -17,7 +17,7 @@ This document describes how to use the `odoo-auto-cli` commands for processing O
 **Steps:**
 
 1. Run `pnpm odoo crawl-ticket -t <ticketId>`.
-2. Read the output. The ticket's `Na/qme`, `Partner`, and `Description` will be printed.
+2. Read the output. The ticket's `Name`, `Partner`, and `Description` will be printed.
 3. **Analyze the ticket description** to understand the actual issue. Determine the category:
    - **Allocation-related:** The description mentions problems like "không enroll được", "không hiển thị enroll", "không phân bổ được", "lỗi phân bổ", "allocation failed", "not enrolled", "học phí khóa học bị sai", "sai giá sản phẩm", "sai giá", or similar enrollment, pricing, or payment allocation failures.
    - **Other issues:** Any problem that does NOT involve enrollment, pricing errors, or allocation (e.g., UI bugs, login issues, data sync, etc.).
