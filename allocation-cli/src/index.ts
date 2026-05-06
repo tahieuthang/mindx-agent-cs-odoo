@@ -8,10 +8,6 @@ import {
   type AllocationState
 } from "./lib/allocation.js";
 
-import {
-  savePrice
-} from "./lib/savePrice.js";
-
 import type { CrmVersion } from "./lib/allocation.js";
 
 type Args = {
