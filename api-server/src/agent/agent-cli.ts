@@ -55,7 +55,12 @@ export async function callAgentHeadless(odooContent: string): Promise<string> {
 
     // Choose argument syntax based on CLI tool (codex uses 'exec' with stdin, others uses '-p')
     // Added '--tools' or similar if codex requires it to run commands (assuming codex exec allows it)
-    const args = AGENT_NAME === "codex" ? ["exec", "--output-schema", schemaPath, "-"] : ["-f", "-p", prompt];
+    const args =
+      AGENT_NAME === "codex"
+        ? ["exec", "--output-schema", schemaPath, "-"]
+        : AGENT_NAME === "opencode"
+        ? ["run", "--dangerously-skip-permissions", prompt]
+        : ["-f", "-p", prompt];
 
     console.log(`\n[Agent CLI] Spawning ${AGENT_NAME} in headless mode...`);
 
@@ -93,6 +98,9 @@ export async function callAgentHeadless(odooContent: string): Promise<string> {
 
     if (AGENT_NAME === "codex") {
       child.stdin?.write(prompt);
+      child.stdin?.end();
+    } else {
+      // opencode and others block if stdin is open, so we must close it
       child.stdin?.end();
     }
   });

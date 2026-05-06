@@ -14,7 +14,7 @@ export function startWatcher() {
     try {
       // 1. Get last ticket ID from Redis
       const lastIdStr = await connection.get("last_scanned_ticket_id");
-      const lastTicketId = lastIdStr ? parseInt(lastIdStr, 10) : 3732;
+      const lastTicketId = lastIdStr ? parseInt(lastIdStr, 10) : 3954;
 
       console.log(`[Watcher] Polling for new tickets (ID > ${lastTicketId})...`);
 
