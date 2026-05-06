@@ -4,12 +4,24 @@ import { connectOdoo } from 'odoo-auto-cli/dist/helpers.js';
 import type { buildGraph } from "./graph.js";
 
 const connection = new Redis(process.env.REDIS_URL || "redis://:redis_password_here@localhost:6379", { maxRetriesPerRequest: null });
+const QUEUE_CONCURRENCY = parsePositiveInteger(process.env.QUEUE_CONCURRENCY, 1);
 
 export const ticketQueue = new Queue("odoo_tickets", { connection });
 
 type Graph = Awaited<ReturnType<typeof buildGraph>>;
 
+function parsePositiveInteger(value: string | undefined, fallback: number): number {
+  if (!value) return fallback;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isNaN(parsed) || parsed < 1 ? fallback : parsed;
+}
+
+export async function checkRedisReady(): Promise<void> {
+  await connection.ping();
+}
+
 export function startQueueWorker(graph: Graph) {
+  console.log(`>>> Queue worker concurrency: ${QUEUE_CONCURRENCY}`);
   const worker = new Worker("odoo_tickets", async (job) => {
     const ticketId = Number(job.data.ticketId);
 
@@ -62,7 +74,7 @@ export function startQueueWorker(graph: Graph) {
       console.error(`>>> Error processing ticket #${ticketId}:`, error);
       throw error; // Let BullMQ handle retry mechanism
     }
-  }, { connection, concurrency: 1 });
+  }, { connection, concurrency: QUEUE_CONCURRENCY });
 
   worker.on("completed", (job) => {
     console.log(`>>> Job completed: ${job.id}`);

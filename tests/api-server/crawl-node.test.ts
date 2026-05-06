@@ -3,13 +3,13 @@ import { executeKw, extractCrmIds, stripHtml } from 'odoo-auto-cli/dist/helpers.
 
 const getLeadIdByPhoneMock = vi.hoisted(() => vi.fn());
 
-vi.mock("odoo-auto-cli/src/helpers.js", () => ({
+vi.mock("odoo-auto-cli/dist/helpers.js", () => ({
   executeKw: vi.fn(),
   extractCrmIds: vi.fn(),
   stripHtml: vi.fn(),
   extractPhoneNumbers: vi.fn().mockReturnValue([]),
 }));
-vi.mock("allocation-cli/src/lib/getLeadId.js", () => ({
+vi.mock("allocation-cli/dist/lib/getLeadId.js", () => ({
   getLeadIdByPhone: getLeadIdByPhoneMock,
 }));
 
@@ -52,7 +52,7 @@ describe("crawlNode", () => {
     ]);
     stripHtmlMock.mockReturnValue("Sdt 84991234567");
     extractCrmIdsMock.mockReturnValue([]);
-    const helpers = await import("odoo-auto-cli/src/helpers.js");
+    const helpers = await import("odoo-auto-cli/dist/helpers.js");
     vi.mocked(helpers.extractPhoneNumbers).mockReturnValue(["+84991234567"]);
     getLeadIdByPhoneMock.mockRejectedValue(new Error("crm timeout"));
 

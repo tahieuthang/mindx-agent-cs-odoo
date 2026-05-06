@@ -33,8 +33,10 @@ SYSTEM_ACCOUNT_ACCESS_ISSUE: New or existing staff cannot access required intern
 ROOM_BOOKING_TIME_JUMP: Room booking schedule jumps to incorrect class times in Crystal.
 CLASS_ENROLLMENT_SYNC_ERROR: Student successfully enrolled but does not appear in class list due to CRM/LMS sync or slot enrollment inconsistency.
 CLASS_SESSION_DELETION_REQUEST: Request to delete a class session after accidental attendance marking blocks schedule deletion.
-CRM_CALL_FUNCTION_FAILED: Sales user cannot perform outbound calls in CRM even after browser troubleshooting.
+CRM_CALLING_FAILED: Sales user cannot perform outbound calls in CRM even after browser troubleshooting.
 ADD_PAYMENT_CONFIRMATION_FAILED: Add payment entries are created but accounting cannot confirm/approve them in CRM.
 PAYMENT_DELETION_REQUEST: Request to delete/remove an incorrectly added payment entry in CRM.
 INSTALLMENT_CODE_REMOVAL_REQUEST: Request to remove incorrect installment/payment plan code on CRM lead or order.
 LMS_COURSE_CRITERIA_CORRECTION: Request to correct class course mapping and evaluation criteria on LMS.
+CRM_LEAD_SENDING_FAILED: User can not send/assign/distribute lead for others.
+LMS_COMMENT_UPDATE_ERROR: Cannot save or edit LMS comments/feedback

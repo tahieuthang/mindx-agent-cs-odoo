@@ -4,17 +4,41 @@ import { Redis } from "ioredis";
 
 const connection = new Redis(process.env.REDIS_URL || "redis://:redis_password_here@localhost:6379", { maxRetriesPerRequest: null });
 
-const POLLING_INTERVAL = 300000; // 300 seconds
-const FETCH_LIMIT = 10;
+const DEFAULT_POLLING_INTERVAL_MS = 300_000; // similar 300000, 5 minutes
+const DEFAULT_FETCH_LIMIT = 10;
+const POLLING_INTERVAL_MS = parsePollingIntervalMs(
+  process.env.WATCHER_POLLING_INTERVAL_MS,
+  DEFAULT_POLLING_INTERVAL_MS,
+);
+const FETCH_LIMIT = parseFetchLimit(process.env.WATCHER_FETCH_LIMIT, DEFAULT_FETCH_LIMIT);
+const DEFAULT_START_TICKET_ID = parseTicketId(process.env.WATCHER_START_TICKET_ID, 3732);
+
+function parsePollingIntervalMs(value: string | undefined, fallback: number): number {
+  if (!value) return fallback;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isNaN(parsed) || parsed < 1_000 ? fallback : parsed;
+}
+
+function parseFetchLimit(value: string | undefined, fallback: number): number {
+  if (!value) return fallback;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isNaN(parsed) || parsed < 1 ? fallback : parsed;
+}
+
+function parseTicketId(value: string | null | undefined, fallback: number): number {
+  if (!value) return fallback;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+}
 
 export function startWatcher() {
-  console.log(`\n Starting Watcher: Polling interval ${POLLING_INTERVAL / 1000}s, limit ${FETCH_LIMIT}...`);
+  console.log(`\n Starting Watcher: Polling every ${POLLING_INTERVAL_MS / 1000}s, fetch limit ${FETCH_LIMIT}...`);
 
   const poll = async () => {
     try {
       // 1. Get last ticket ID from Redis
       const lastIdStr = await connection.get("last_scanned_ticket_id");
-      const lastTicketId = lastIdStr ? parseInt(lastIdStr, 10) : 3732;
+      const lastTicketId = parseTicketId(lastIdStr, DEFAULT_START_TICKET_ID);
 
       console.log(`[Watcher] Polling for new tickets (ID > ${lastTicketId})...`);
 
@@ -60,5 +84,5 @@ export function startWatcher() {
 
   // Run immediately, then interval
   poll();
-  setInterval(poll, POLLING_INTERVAL);
+  setInterval(poll, POLLING_INTERVAL_MS);
 }

@@ -1,16 +1,35 @@
 import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
 import type { TicketStateType } from "../state.js";
 
+const DEFAULT_STAGE_KEYWORD = "new";
+const DEFAULT_BOT_AUTHOR_KEYWORDS = ["odoobot", "public user"];
+
+function getPreflightStageKeyword(): string {
+  return (process.env.PREFLIGHT_STAGE_KEYWORD || DEFAULT_STAGE_KEYWORD).toLowerCase();
+}
+
+function getPreflightBotAuthorKeywords(): string[] {
+  const value = process.env.PREFLIGHT_BOT_AUTHOR_KEYWORDS;
+  if (!value) return DEFAULT_BOT_AUTHOR_KEYWORDS;
+
+  const parsed = value
+    .split(",")
+    .map((keyword) => keyword.trim().toLowerCase())
+    .filter(Boolean);
+
+  return parsed.length > 0 ? parsed : DEFAULT_BOT_AUTHOR_KEYWORDS;
+}
+
 function stageNameIncludesNew(stageId: [number, string] | false | undefined): boolean {
   if (!stageId || !Array.isArray(stageId)) return false;
-  return String(stageId[1]).toLowerCase().includes("new");
+  return String(stageId[1]).toLowerCase().includes(getPreflightStageKeyword());
 }
 
 function isLikelyOdooBotAuthor(authorId: unknown): boolean {
   if (!authorId || !Array.isArray(authorId)) return true;
   const name = String(authorId[1] ?? "").toLowerCase();
   if (!name) return true;
-  return name.includes("odoobot") || name.includes("public user");
+  return getPreflightBotAuthorKeywords().some((keyword) => name.includes(keyword));
 }
 
 function isChatterPostType(messageType: unknown): boolean {
