@@ -69,7 +69,9 @@ Run single test file: `pnpm vitest run tests/api-server/analyze-node.test.ts`
 
 ## TypeScript
 
-Each package has its own `tsconfig.json`. `api-server` uses `module: "nodenext"`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. Import paths use `.js` extension for ESM.
+Each package has its own `tsconfig.json` extending [tsconfig.base.json](tsconfig.base.json): `nodenext`, `strict`, `isolatedModules`, `types: ["node"]`, `esModuleInterop`, declarations + source maps. Per package only sets `rootDir` / `outDir` / `include`. Import paths use `.js` extension for ESM (`api-server` and libraries).
+
+`tests/tsconfig.json` stays separate so Vitest (`vitest/globals`, path mappings) stays stable; workspace packages inherit the shared base above.
 
 ## Build
 

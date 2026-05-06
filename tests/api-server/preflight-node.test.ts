@@ -9,22 +9,10 @@ vi.mock("odoo-auto-cli/dist/helpers.js", () => ({
 const executeKwMock = vi.mocked(executeKw);
 
 describe("preflightNode", () => {
-  const originalStageKeyword = process.env.PREFLIGHT_STAGE_KEYWORD;
-  const originalAuthorKeywords = process.env.PREFLIGHT_BOT_AUTHOR_KEYWORDS;
-
   beforeEach(() => {
     executeKwMock.mockReset();
-    if (originalStageKeyword === undefined) {
-      delete process.env.PREFLIGHT_STAGE_KEYWORD;
-    } else {
-      process.env.PREFLIGHT_STAGE_KEYWORD = originalStageKeyword;
-    }
-
-    if (originalAuthorKeywords === undefined) {
-      delete process.env.PREFLIGHT_BOT_AUTHOR_KEYWORDS;
-    } else {
-      process.env.PREFLIGHT_BOT_AUTHOR_KEYWORDS = originalAuthorKeywords;
-    }
+    delete process.env.PREFLIGHT_STAGE_KEYWORD;
+    delete process.env.PREFLIGHT_BOT_AUTHOR_KEYWORDS;
   });
 
   it("skips when stage name does not include New", async () => {
