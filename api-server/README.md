@@ -40,6 +40,7 @@ Mounted under `/api/webhook`:
 Health endpoint:
 
 - `GET /health`
+- `GET /ready`
 
 ## LangGraph Flow
 
@@ -56,6 +57,8 @@ Conditional branch after `analyze`:
 ## Detailed Request Flow
 
 ### 1) Ticket Polling & Enqueue (`src/watcher.ts`)
+
+Configurable via env: `WATCHER_POLLING_INTERVAL_MS` (default `300000`, minimum `1000`), `WATCHER_FETCH_LIMIT` (default `10`, minimum `1`), plus `WATCHER_START_TICKET_ID` for the Redis cursor fallback.
 
 Steps:
 
@@ -187,6 +190,10 @@ The server uses root `.env` values:
 - `SLACK_BOT_TOKEN`, `SLACK_CHANNEL_ID` (optional)
 - `PORT`
 - `AGENT_NAME` (Defaults to `agent`)
+- `QUEUE_CONCURRENCY` (Defaults to `1`)
+- `PREFLIGHT_STAGE_KEYWORD` (Defaults to `new`)
+- `PREFLIGHT_BOT_AUTHOR_KEYWORDS` (Comma-separated author keywords treated as automation accounts)
+- `WATCHER_POLLING_INTERVAL_MS`, `WATCHER_FETCH_LIMIT`, `WATCHER_START_TICKET_ID` (Watcher polling; see watcher section above)
 
 ## Local Run
 

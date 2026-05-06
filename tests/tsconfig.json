@@ -9,7 +9,9 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
+      "allocation-cli/dist/lib/allocation.js": ["../allocation-cli/src/lib/allocation.ts"],
       "allocation-cli/src/lib/allocation.js": ["../allocation-cli/src/lib/allocation.ts"],
+      "odoo-auto-cli/dist/helpers.js": ["../odoo-auto-cli/src/helpers.ts"],
       "odoo-auto-cli/src/helpers.js": ["../odoo-auto-cli/src/helpers.ts"],
       "@langchain/langgraph": ["../api-server/node_modules/@langchain/langgraph"],
       "@langchain/openai": ["../api-server/node_modules/@langchain/openai"]

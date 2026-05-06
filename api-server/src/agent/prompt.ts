@@ -86,5 +86,5 @@ ${skillManifest}
 
 ## HEADLESS EXECUTION MODE
 You are fully autonomous. Read the specific skill and run it immediately if needed. 
-After all tools are executed successfully, output the final JSON at the very end of your response. No markdown fences around the JSON.`;
+After all tools are executed successfully, output ONLY the final JSON. No extra text, no markdown fences.`;
 }

@@ -3,12 +3,14 @@
 
 import express from "express";
 import dotenv from "dotenv";
+import { spawnSync } from "child_process";
+import { connectOdoo } from "odoo-auto-cli/dist/helpers.js";
 import { buildGraph } from "./graph.js";
 import { startWatcher } from "./watcher.js";
 import { createApproveRouter } from "./routes/approve.js";
 import { createSlackRouter } from "./routes/slack.js";
-import { closeCheckpointer } from "./checkpointer.js";
-import { ticketQueue, startQueueWorker } from "./queue.js";
+import { closeCheckpointer, getMongoClient } from "./checkpointer.js";
+import { checkRedisReady, ticketQueue, startQueueWorker } from "./queue.js";
 
 dotenv.config();
 
@@ -34,6 +36,67 @@ async function main() {
     });
   });
 
+  app.get("/ready", async (_req, res) => {
+    const checks: Record<string, { ok: boolean; detail?: string }> = {
+      redis: { ok: true },
+      mongo: { ok: true },
+      odoo: { ok: true },
+      agentCli: { ok: true },
+    };
+
+    try {
+      await checkRedisReady();
+    } catch (error) {
+      checks.redis = {
+        ok: false,
+        detail: error instanceof Error ? error.message : String(error),
+      };
+    }
+
+    try {
+      const mongoClient = getMongoClient();
+      await mongoClient.db("admin").command({ ping: 1 });
+    } catch (error) {
+      checks.mongo = {
+        ok: false,
+        detail: error instanceof Error ? error.message : String(error),
+      };
+    }
+
+    try {
+      await connectOdoo();
+    } catch (error) {
+      checks.odoo = {
+        ok: false,
+        detail: error instanceof Error ? error.message : String(error),
+      };
+    }
+
+    try {
+      const agentName = process.env.AGENT_NAME || "agent";
+      const result = spawnSync("which", [agentName], { encoding: "utf8" });
+      if (result.status !== 0) {
+        checks.agentCli = {
+          ok: false,
+          detail: `Command not found in PATH: ${agentName}`,
+        };
+      }
+    } catch (error) {
+      checks.agentCli = {
+        ok: false,
+        detail: error instanceof Error ? error.message : String(error),
+      };
+    }
+
+    const isReady = Object.values(checks).every((check) => check.ok);
+    const queue = await ticketQueue.getJobCounts().catch(() => undefined);
+    res.status(isReady ? 200 : 503).json({
+      status: isReady ? "ready" : "not_ready",
+      checks,
+      queue,
+    });
+  });
+
   // Start Watcher and Queue Worker
   startWatcher();
   const worker = startQueueWorker(graph);
@@ -48,6 +111,7 @@ async function main() {
     console.log(`   POST /api/webhook/approve   — approve/reject tickets via CLI`);
     console.log(`   POST /api/webhook/slack-interactivity — approve/reject via Slack`);
     console.log(`   GET  /health                — health check\n`);
+    console.log(`   GET  /ready                 — readiness check\n`);
   });
 
   // Graceful shutdown
