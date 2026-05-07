@@ -8,6 +8,6 @@
   "pay-not-full.html": "Use this when a user requests to open a slot to enroll a student, but after allocating funds, the remaining balance is > 0. This notifies them of the partial payment and serves as a reminder to pay the remaining tuition fee.",
   "refund-reward-point.html": "Notification related to refunding reward points/student points, This has nothing to do with adding or deleting reward points.",
   "request-re-running.html": "Used when users mention request re-running - requesting to reopen a class (for finished classes).",
-  "sync-error.html": "Notification sent when customer data synchronization between system modules fails or requires manual update to ensure data consistency.",
+  "sync-error.html": "Notification sent ONLY when customer data synchronization between CRM and LMS fails or requires manual update to ensure data consistency. This is STRICTLY for CRM-LMS sync and has absolutely nothing to do with synchronization errors of ANY other systems.",
   "tick-uncompleted.html": "Sent to students when the student status is related to tick uncompleted."
 }
