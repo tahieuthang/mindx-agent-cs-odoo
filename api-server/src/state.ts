@@ -17,6 +17,7 @@ export const TicketState = Annotation.Root({
   confidence: Annotation<number>,
   payload: Annotation<Record<string, unknown>>,
   isApproved: Annotation<boolean>,
+  emailSent: Annotation<boolean>,
   result: Annotation<string>,
   agentSummary: Annotation<string>,
   trendTags: Annotation<string[]>,

@@ -30,6 +30,7 @@ export async function sendMail(state: TicketStateType): Promise<Partial<TicketSt
     console.log(`   >>> Email sent!`);
 
     const newState = {
+      emailSent: true,
       result: (state.result ? state.result + " | " : "") + `Template "${templateName}" sent`
     };
     await logger.logState(state.ticketId, "completed", { ...state, ...newState });
@@ -40,6 +41,7 @@ export async function sendMail(state: TicketStateType): Promise<Partial<TicketSt
     console.error(`   >>> Email error:`, msg);
     
     const newState = {
+      emailSent: false,
       result: (state.result ? state.result + " | " : "") + `Email error: ${msg}`
     };
     await logger.logState(state.ticketId, "failed", { ...state, ...newState });

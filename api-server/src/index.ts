@@ -102,7 +102,7 @@ async function main() {
   startWatcher();
   const worker = startQueueWorker(graph);
   const reportWorker = startReportWorker();
-  
+
   // Schedule the weekly report job
   await scheduleWeeklyReport();
 

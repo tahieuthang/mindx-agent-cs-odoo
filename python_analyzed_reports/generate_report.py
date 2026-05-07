@@ -8,7 +8,7 @@ def main():
     
     # File paths
     import os
-    base_dir = '/home/tkstung104/Code/mindx-agent-cs-hybrid/mindx-agent-cs-odoo'
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
     input_file = os.path.join(base_dir, 'logs/trend_analysis.jsonl')
     output_file = os.path.join(base_dir, 'python_analyzed_reports/reports', f"report_{current_time.strftime('%d_%m_%Y')}.xlsx")
     os.makedirs(os.path.dirname(output_file), exist_ok=True)

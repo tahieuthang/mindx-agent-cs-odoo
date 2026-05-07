@@ -44,3 +44,6 @@ LMS_COMMENT_EDIT_FAILURE: Unable to save or edit LMS comments
 TMS_ATTENDANCE_HOURS_NOT_DISPLAYING: Time clock machine hours not showing in TMS attendance tracking system.
 QR_PAYMENT_NOT_RECOGNIZED: Bank transfer/QR payment not recognized in CRM, automatic reconciliation not recording transaction.
 CLASS_OPENING_REQUEST: Request to open a class with special conditions (reduced capacity, equipment allocation).
+DEMO_SCHEDULE_CHANGE_REQUEST: Request to postpone or reschedule a demo class session.
+CLASS_STATUS_CHANGE_REQUEST: Request to change class status (e.g., from Rejected to Pre-pending).
+PERSONAL_QR_CREATION_ISSUE: Cannot find or create personal QR code in CRM for customer payments.
