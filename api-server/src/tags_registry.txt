@@ -31,7 +31,6 @@ CRM_BU_PERMISSION_MIGRATION: Request to create/move users into a BU and grant CR
 CONTRACT_SEND_FAILED: Cannot send contract to parent/customer from CRM due to system error.
 SYSTEM_ACCOUNT_ACCESS_ISSUE: New or existing staff cannot access required internal systems (TMS, LMS, CRM) and need account provisioning or permission setup.
 ROOM_BOOKING_TIME_JUMP: Room booking schedule jumps to incorrect class times in Crystal.
-CLASS_ENROLLMENT_SYNC_ERROR: Student successfully enrolled but does not appear in class list due to CRM/LMS sync or slot enrollment inconsistency.
 CLASS_SESSION_DELETION_REQUEST: Request to delete a class session after accidental attendance marking blocks schedule deletion.
 CRM_CALLING_FAILED: Sales user cannot perform outbound calls in CRM even after browser troubleshooting.
 ADD_PAYMENT_CONFIRMATION_FAILED: Add payment entries are created but accounting cannot confirm/approve them in CRM.
@@ -40,3 +39,7 @@ INSTALLMENT_CODE_REMOVAL_REQUEST: Request to remove incorrect installment/paymen
 LMS_COURSE_CRITERIA_CORRECTION: Request to correct class course mapping and evaluation criteria on LMS.
 CRM_LEAD_SENDING_FAILED: User can not send/assign/distribute lead for others.
 LMS_COMMENT_UPDATE_ERROR: Cannot save or edit LMS comments/feedback
+REQUEST_OUTLOOK_ACCOUNT: User requests the creation of a new Outlook account.
+LMS_COMMENT_EDIT_FAILURE: Unable to save or edit LMS comments
+TMS_ATTENDANCE_HOURS_NOT_DISPLAYING: Time clock machine hours not showing in TMS attendance tracking system.
+QR_PAYMENT_NOT_RECOGNIZED: Bank transfer/QR payment not recognized in CRM, automatic reconciliation not recording transaction.

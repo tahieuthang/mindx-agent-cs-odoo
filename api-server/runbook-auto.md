@@ -29,6 +29,6 @@ A single ticket might require BOTH allocation AND an email reply. For example, i
 3. If the customer's problem perfectly matches an existing tag, use it.
 4. ESCAPE HATCH: If the ticket's issue does NOT match any existing tag, you have permission to register a new tag.
    - CRITICAL: You MUST USE YOUR BASH TOOL to execute a shell command to append your new tag to the registry file BEFORE you output the JSON.
-   - Run this exact command using your bash tool: `echo -e "\nNEW_ISSUE_NAME: Brief description of the issue" >> api-server/src/tags_registry.txt`
+   - Run this exact command using your bash tool: `echo "NEW_ISSUE_NAME: Brief description of the issue" >> api-server/src/tags_registry.txt`
    - Make sure your new tag is ALL_CAPS with UNDERSCORES.
    - ONLY after the bash command completes successfully, you may include `"NEW_ISSUE_NAME"` in your final JSON's `trendTags` array.
