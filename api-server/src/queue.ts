@@ -3,7 +3,7 @@ import { Queue, Worker } from "bullmq";
 import { connectOdoo } from 'odoo-auto-cli/dist/helpers.js';
 import type { buildGraph } from "./graph.js";
 
-const connection = new Redis(process.env.REDIS_URL || "redis://:redis_password_here@localhost:6379", { maxRetriesPerRequest: null });
+export const connection = new Redis(process.env.REDIS_URL || "redis://localhost:6379", { maxRetriesPerRequest: null });
 const QUEUE_CONCURRENCY = parsePositiveInteger(process.env.QUEUE_CONCURRENCY, 1);
 
 export const ticketQueue = new Queue("odoo_tickets", { connection });
@@ -48,8 +48,10 @@ export function startQueueWorker(graph: Graph) {
           confidence: 0,
           payload: {},
           isApproved: false,
+          emailSent: false,
           result: "",
           agentSummary: "",
+          trendTags: [],
         },
         {
           configurable: { thread_id: threadId },

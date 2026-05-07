@@ -11,7 +11,7 @@ import { markSolved } from "./nodes/markSolved.js";
 import { markNew } from "./nodes/markNew.js";
 import { notifySlackNode } from "./nodes/notifySlack.js";
 import { markInProgressNode } from "./nodes/markInProgress.js";
-
+const tet = 1;
 export async function buildGraph() {
   const checkpointer = await getCheckpointer();
 
@@ -32,7 +32,7 @@ export async function buildGraph() {
     })
     .addEdge("crawl", "analyze")
     .addConditionalEdges("analyze", (state) => {
-      if (state.confidence < 70 || !state.templateName) {
+      if (tet === 1 || state.confidence < 70 || !state.templateName) {
         console.log(`\n[Graph ${state.ticketId}] Early exit: Confidence=${state.confidence}%, Template=${state.templateName}`);
         return "end";
       }
@@ -47,7 +47,16 @@ export async function buildGraph() {
       send_mail: "send_mail",
       mark_new: "mark_new"
     })
-    .addEdge("send_mail", "mark_solved")
+    .addConditionalEdges("send_mail", (state) => {
+      if (!state.emailSent) {
+        console.log(`\n[Graph ${state.ticketId}] Email not sent — skipping markSolved`);
+        return "mark_new";
+      }
+      return "mark_solved";
+    }, {
+      mark_solved: "mark_solved",
+      mark_new: "mark_new",
+    })
     .addEdge("mark_solved", END)
     .addEdge("mark_new", END);
 

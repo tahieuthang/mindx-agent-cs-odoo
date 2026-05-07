@@ -12,7 +12,8 @@
     "api-prod": "node api-server/dist/index.js",
     "wiki": "tsx wiki-cli/src/index.ts",
     "test": "vitest",
-    "test:ci": "vitest run --coverage"
+    "test:ci": "vitest run --coverage",
+    "generate-report": "tsx automated-reports/generate_report.ts"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

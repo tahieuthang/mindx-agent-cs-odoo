@@ -1,12 +1,20 @@
 import type { TicketStateType } from "../state.js";
 import { logger } from "../utils/logger.js";
 import { callAgentHeadless } from "../agent/agent-cli.js";
-/**
- * 
- * @param state 
- * @returns 
- */
-/*em Công đã ở đây*/
+
+interface AgentClassificationResult {
+  needsAllocation: boolean;
+  templateName: string;
+  confidence: number;
+  summary?: string;
+  trendTags?: string[];
+}
+
+const EMPTY_CLASSIFICATION: AgentClassificationResult = {
+  needsAllocation: false,
+  templateName: "",
+  confidence: 0,
+};
 export async function analyzeNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
   console.log(`\n[Analyze ${state.ticketId}] Classifying ticket #${state.ticketId}…`);
   const userMessage = `Ticket ID: ${state.ticketId}\nTicket Name: ${state.ticketName}\nCRM IDs: ${state.crmIds?.length ? state.crmIds.join(", ") : "NOT FOUND"}\nContent:\n${state.content}`;
@@ -15,15 +23,17 @@ export async function analyzeNode(state: TicketStateType): Promise<Partial<Ticke
   try {
     responseContent = await callAgentHeadless(userMessage);
   } catch (err: unknown) {
-    console.error(`   >>> Headless Agent execution failed:`, err);
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(`   >>> Headless Agent execution failed:`, msg);
+    throw new Error(`Agent CLI failed for ticket #${state.ticketId}: ${msg}`);
   }
 
-  let parsed: any;
+  let parsed: AgentClassificationResult;
   try {
-    parsed = JSON.parse(responseContent);
+    parsed = JSON.parse(responseContent) as AgentClassificationResult;
   } catch {
     console.error("   >>> Failed to parse AI response");
-    parsed = { needsAllocation: false, templateName: "", confidence: 0 };
+    parsed = { ...EMPTY_CLASSIFICATION };
   }
 
   // Fallback limits

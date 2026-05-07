@@ -3,6 +3,24 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface WikiTreeNode {
+  path?: string;
+  subPages?: WikiTreeNode[];
+}
+
+export interface WikiPage {
+  title: string;
+  markdown: string;
+}
+
+export interface WikiPageRaw {
+  path: string;
+  eTag: string;
+  markdown: string;
+}
+
 export const config = {
   org: process.env.AZURE_ORG || "techkids",
   project: process.env.AZURE_PROJECT || "mindx-cs-wiki",
@@ -16,13 +34,13 @@ function getAuthHeader() {
   return { Authorization: `Basic ${Buffer.from(`:${config.pat}`).toString("base64")}` };
 }
 
-export async function getWikiPage(sectionId: string): Promise<any | null> {
+export async function getWikiPage(sectionId: string): Promise<WikiPage | null> {
   const auth = getAuthHeader();
   try {
     const listUrl = `${baseApiUrl}/pages?recursionLevel=full&api-version=7.1`;
     const listRes = await axios.get(listUrl, { headers: auth });
 
-    const findPage = (pages: any[]): any => {
+    const findPage = (pages: WikiTreeNode[]): WikiTreeNode | undefined => {
       const normalize = (s: string) => s.toLowerCase().replace(/\.html$/, "").replace(/[- ]/g, "");
       for (const p of pages) {
         if (p.path && normalize(p.path).includes(normalize(sectionId))) return p;
@@ -35,7 +53,7 @@ export async function getWikiPage(sectionId: string): Promise<any | null> {
 
     const pages = listRes.data.subPages || listRes.data.pages || [];
     const targetPage = findPage(pages);
-    if (!targetPage) return null;
+    if (!targetPage || !targetPage.path) return null;
 
     const pageUrl = `${baseApiUrl}/pages?path=${encodeURIComponent(targetPage.path)}&includeContent=true&api-version=7.1`;
     const contentRes = await axios.get(pageUrl, { headers: auth });
@@ -54,13 +72,13 @@ export async function getWikiPage(sectionId: string): Promise<any | null> {
 }
 
 
-export async function getWikiPageRaw(sectionId: string): Promise<any | null> {
+export async function getWikiPageRaw(sectionId: string): Promise<WikiPageRaw | null> {
   const auth = getAuthHeader();
   try {
     const listUrl = `${baseApiUrl}/pages?recursionLevel=full&api-version=7.1`;
     const listRes = await axios.get(listUrl, { headers: auth });
 
-    const findPage = (pages: any[]): any => {
+    const findPage = (pages: WikiTreeNode[]): WikiTreeNode | undefined => {
       const normalize = (s: string) => s.toLowerCase().replace(/\.html$/, "").replace(/[- ]/g, "");
       for (const p of pages) {
         if (p.path && normalize(p.path).includes(normalize(sectionId))) return p;
@@ -73,7 +91,7 @@ export async function getWikiPageRaw(sectionId: string): Promise<any | null> {
 
     const pages = listRes.data.subPages || listRes.data.pages || [];
     const targetPage = findPage(pages);
-    if (!targetPage) return null;
+    if (!targetPage || !targetPage.path) return null;
 
     const pageUrl = `${baseApiUrl}/pages?path=${encodeURIComponent(targetPage.path)}&includeContent=true&api-version=7.1`;
     const contentRes = await axios.get(pageUrl, { headers: auth });
@@ -100,8 +118,9 @@ export async function updateWikiPage(path: string, content: string, eTag: string
       }
     });
     return true;
-  } catch (error: any) {
-    console.error("Failed to update wiki page:", error.response?.data || error.message);
+  } catch (error: unknown) {
+    const detail = axios.isAxiosError(error) ? error.response?.data || error.message : (error instanceof Error ? error.message : String(error));
+    console.error("Failed to update wiki page:", detail);
     return false;
   }
 }

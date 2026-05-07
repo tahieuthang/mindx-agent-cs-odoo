@@ -1,11 +1,9 @@
 import { executeKw, connectOdoo } from 'odoo-auto-cli/dist/helpers.js';
-import { ticketQueue } from "./queue.js";
-import { Redis } from "ioredis";
-
-const connection = new Redis(process.env.REDIS_URL || "redis://:redis_password_here@localhost:6379", { maxRetriesPerRequest: null });
+import { ticketQueue, connection } from "./queue.js";
 
 const DEFAULT_POLLING_INTERVAL_MS = 300_000; // similar 300000, 5 minutes
 const DEFAULT_FETCH_LIMIT = 10;
+const MAX_BACKOFF_MS = 1_800_000; // 30 minutes max backoff
 const POLLING_INTERVAL_MS = parsePollingIntervalMs(
   process.env.WATCHER_POLLING_INTERVAL_MS,
   DEFAULT_POLLING_INTERVAL_MS,
@@ -31,10 +29,24 @@ function parseTicketId(value: string | null | undefined, fallback: number): numb
   return Number.isNaN(parsed) ? fallback : parsed;
 }
 
-export function startWatcher() {
+export function startWatcher(): { stop: () => void } {
   console.log(`\n Starting Watcher: Polling every ${POLLING_INTERVAL_MS / 1000}s, fetch limit ${FETCH_LIMIT}...`);
 
+  let consecutiveErrors = 0;
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
+
+  const scheduleNext = () => {
+    if (stopped) return;
+    const delay = consecutiveErrors > 0
+      ? Math.min(POLLING_INTERVAL_MS * Math.pow(2, consecutiveErrors - 1), MAX_BACKOFF_MS)
+      : POLLING_INTERVAL_MS;
+    timeoutId = setTimeout(poll, delay);
+  };
+
   const poll = async () => {
+    if (stopped) return;
+
     try {
       // 1. Get last ticket ID from Redis
       const lastIdStr = await connection.get("last_scanned_ticket_id");
@@ -50,6 +62,8 @@ export function startWatcher() {
       ]);
 
       if (!tickets || tickets.length === 0) {
+        consecutiveErrors = 0;
+        scheduleNext();
         return;
       }
 
@@ -77,12 +91,30 @@ export function startWatcher() {
       await connection.set("last_scanned_ticket_id", maxId);
       console.log(`[Watcher] Enqueued ${tickets.length} tickets. Updated cursor to ID ${maxId}.`);
 
+      consecutiveErrors = 0;
     } catch (error) {
-      console.error("[Watcher] Error during polling:", error);
+      consecutiveErrors++;
+      const nextDelay = Math.min(
+        POLLING_INTERVAL_MS * Math.pow(2, consecutiveErrors - 1),
+        MAX_BACKOFF_MS,
+      );
+      console.error(
+        `[Watcher] Error during polling (consecutive errors: ${consecutiveErrors}, next retry in ${nextDelay / 1000}s):`,
+        error,
+      );
     }
+
+    scheduleNext();
   };
 
-  // Run immediately, then interval
+  // Run immediately
   poll();
-  setInterval(poll, POLLING_INTERVAL_MS);
+
+  return {
+    stop: () => {
+      stopped = true;
+      if (timeoutId) clearTimeout(timeoutId);
+      console.log("[Watcher] Stopped.");
+    },
+  };
 }

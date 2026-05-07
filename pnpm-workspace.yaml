@@ -3,3 +3,4 @@ packages:
   - 'odoo-auto-cli'
   - 'api-server'
   - 'wiki-cli'
+  - 'automated-reports'

@@ -1,0 +1,12 @@
+{
+  "name": "automated-reports",
+  "version": "1.0.0",
+  "description": "Weekly ticket trend report generator (TypeScript, xlsx-populate)",
+  "type": "module",
+  "scripts": {
+    "generate": "tsx generate_report.ts"
+  },
+  "dependencies": {
+    "xlsx-populate": "^1.21.0"
+  }
+}
