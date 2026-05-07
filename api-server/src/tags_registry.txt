@@ -43,3 +43,4 @@ REQUEST_OUTLOOK_ACCOUNT: User requests the creation of a new Outlook account.
 LMS_COMMENT_EDIT_FAILURE: Unable to save or edit LMS comments
 TMS_ATTENDANCE_HOURS_NOT_DISPLAYING: Time clock machine hours not showing in TMS attendance tracking system.
 QR_PAYMENT_NOT_RECOGNIZED: Bank transfer/QR payment not recognized in CRM, automatic reconciliation not recording transaction.
+CLASS_OPENING_REQUEST: Request to open a class with special conditions (reduced capacity, equipment allocation).

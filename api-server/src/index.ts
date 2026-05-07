@@ -11,6 +11,7 @@ import { createApproveRouter } from "./routes/approve.js";
 import { createSlackRouter } from "./routes/slack.js";
 import { closeCheckpointer, getMongoClient } from "./checkpointer.js";
 import { checkRedisReady, ticketQueue, startQueueWorker } from "./queue.js";
+import { startReportWorker, scheduleWeeklyReport } from "./report-queue.js";
 
 dotenv.config();
 
@@ -100,6 +101,10 @@ async function main() {
   // Start Watcher and Queue Worker
   startWatcher();
   const worker = startQueueWorker(graph);
+  const reportWorker = startReportWorker();
+  
+  // Schedule the weekly report job
+  await scheduleWeeklyReport();
 
   // Mount routes
   app.use("/api/webhook", createApproveRouter(graph));
@@ -118,6 +123,7 @@ async function main() {
   const shutdown = async () => {
     console.log("\n Shutting down…");
     await worker.close();
+    await reportWorker.close();
     await closeCheckpointer();
     process.exit(0);
   };

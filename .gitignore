@@ -35,3 +35,6 @@ package-lock.json
 
 # rule agent
 .cursor
+
+# Python
+python_analyzed_reports/.venv/
