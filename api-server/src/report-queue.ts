@@ -12,36 +12,35 @@ export function startReportWorker() {
 
     if (job.name === "generate-weekly-report") {
       return new Promise<void>((resolve, reject) => {
-        const rootDir = process.cwd();
-        const pythonExecutable = path.join(rootDir, "python_analyzed_reports", ".venv", "bin", "python");
-        const scriptPath = path.join(rootDir, "python_analyzed_reports", "generate_report.py");
+        const rootDir = process.env.APP_ROOT ?? path.resolve(import.meta.dirname, '..', '..');
+        const scriptPath = path.join(rootDir, "automated-reports", "generate_report.ts");
 
-        console.log(`>>> Executing: ${pythonExecutable} ${scriptPath}`);
+        console.log(`>>> Executing: tsx ${scriptPath}`);
 
-        const pythonProcess = spawn(pythonExecutable, [scriptPath], {
+        const tsxProcess = spawn("tsx", [scriptPath], {
           cwd: rootDir,
           stdio: 'pipe'
         });
 
-        pythonProcess.stdout.on('data', (data) => {
-          console.log(`[Python Report] ${data.toString().trim()}`);
+        tsxProcess.stdout.on('data', (data) => {
+          console.log(`[Report] ${data.toString().trim()}`);
         });
 
-        pythonProcess.stderr.on('data', (data) => {
-          console.error(`[Python Report Error] ${data.toString().trim()}`);
+        tsxProcess.stderr.on('data', (data) => {
+          console.error(`[Report Error] ${data.toString().trim()}`);
         });
 
-        pythonProcess.on('close', (code) => {
+        tsxProcess.on('close', (code) => {
           if (code === 0) {
             console.log(`>>> Report generated successfully (Job ID: ${job.id})`);
             resolve();
           } else {
             console.error(`>>> Report generation failed with code ${code} (Job ID: ${job.id})`);
-            reject(new Error(`Python script exited with code ${code}`));
+            reject(new Error(`Report script exited with code ${code}`));
           }
         });
 
-        pythonProcess.on('error', (err) => {
+        tsxProcess.on('error', (err) => {
           console.error(`>>> Failed to start report generation: ${err.message}`);
           reject(err);
         });

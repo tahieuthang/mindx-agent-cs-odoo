@@ -47,3 +47,5 @@ CLASS_OPENING_REQUEST: Request to open a class with special conditions (reduced 
 DEMO_SCHEDULE_CHANGE_REQUEST: Request to postpone or reschedule a demo class session.
 CLASS_STATUS_CHANGE_REQUEST: Request to change class status (e.g., from Rejected to Pre-pending).
 PERSONAL_QR_CREATION_ISSUE: Cannot find or create personal QR code in CRM for customer payments.
+ENROLLMENT_SLOT_CONFIG_ERROR: System displays incorrect number of enrollment slots for a learning path.
+CLASS_RERUN_REQUEST: Request to re-run a finished class to re-enroll students and mark completion.
