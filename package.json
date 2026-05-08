@@ -13,7 +13,8 @@
     "wiki": "tsx wiki-cli/src/index.ts",
     "test": "vitest",
     "test:ci": "vitest run --coverage",
-    "generate-report": "tsx automated-reports/generate_report.ts"
+    "postinstall": "cd python_analyzed_reports && python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt",
+    "generate-report": "cd python_analyzed_reports && ./.venv/bin/python generate_report.py"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

@@ -49,3 +49,6 @@ CLASS_STATUS_CHANGE_REQUEST: Request to change class status (e.g., from Rejected
 PERSONAL_QR_CREATION_ISSUE: Cannot find or create personal QR code in CRM for customer payments.
 ENROLLMENT_SLOT_CONFIG_ERROR: System displays incorrect number of enrollment slots for a learning path.
 CLASS_RERUN_REQUEST: Request to re-run a finished class to re-enroll students and mark completion.
+LMS_HOMEWORK_DISPLAY_ISSUE: Homework/assignments not showing or displaying on LMS platform (Denise).
+ATTENDANCE_MARKING_ISSUE: Cannot mark/take attendance for a class session when the teacher is already added to the class.
+CLASS_MANAGEMENT_PERMISSION_GRANT: Request to grant CSL (Center Service Leader) permissions for class division and center management code changes.
