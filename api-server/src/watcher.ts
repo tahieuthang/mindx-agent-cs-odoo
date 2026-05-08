@@ -1,5 +1,5 @@
 import { executeKw, connectOdoo } from 'odoo-auto-cli/dist/helpers.js';
-import { ticketQueue, connection } from "./queue.js";
+import { ticketQueue } from "./queue.js";
 
 const DEFAULT_POLLING_INTERVAL_MS = 300_000; // similar 300000, 5 minutes
 const DEFAULT_FETCH_LIMIT = 10;
@@ -9,7 +9,6 @@ const POLLING_INTERVAL_MS = parsePollingIntervalMs(
   DEFAULT_POLLING_INTERVAL_MS,
 );
 const FETCH_LIMIT = parseFetchLimit(process.env.WATCHER_FETCH_LIMIT, DEFAULT_FETCH_LIMIT);
-const DEFAULT_START_TICKET_ID = parseTicketId(process.env.WATCHER_START_TICKET_ID, 3732);
 
 function parsePollingIntervalMs(value: string | undefined, fallback: number): number {
   if (!value) return fallback;
@@ -21,12 +20,6 @@ function parseFetchLimit(value: string | undefined, fallback: number): number {
   if (!value) return fallback;
   const parsed = Number.parseInt(value, 10);
   return Number.isNaN(parsed) || parsed < 1 ? fallback : parsed;
-}
-
-function parseTicketId(value: string | null | undefined, fallback: number): number {
-  if (!value) return fallback;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isNaN(parsed) ? fallback : parsed;
 }
 
 export function startWatcher(): { stop: () => void } {
@@ -48,17 +41,13 @@ export function startWatcher(): { stop: () => void } {
     if (stopped) return;
 
     try {
-      // 1. Get last ticket ID from Redis
-      const lastIdStr = await connection.get("last_scanned_ticket_id");
-      const lastTicketId = parseTicketId(lastIdStr, DEFAULT_START_TICKET_ID);
+      console.log(`[Watcher] Polling for visible New tickets...`);
 
-      console.log(`[Watcher] Polling for new tickets (ID > ${lastTicketId})...`);
-
-      // 2. Fetch new tickets from Odoo 
+      // Fetch tickets visible to the current Odoo account and still in New stage.
       await connectOdoo();
       const tickets = await executeKw("helpdesk.ticket", "search_read", [
-        [[["id", ">", lastTicketId]]],
-        { fields: ["id"], limit: FETCH_LIMIT, order: "id asc" }
+        [[["stage_id", "ilike", "New"]]],
+        { fields: ["id"], limit: FETCH_LIMIT, order: "id desc" }
       ]);
 
       if (!tickets || tickets.length === 0) {
@@ -69,9 +58,6 @@ export function startWatcher(): { stop: () => void } {
 
       console.log(`[Watcher] Found ${tickets.length} new incoming tickets.`);
 
-      // 3. Dispatch to BullMQ + update cursor
-      let maxId = lastTicketId;
-
       for (const ticket of tickets) {
         // Enqueue
         await ticketQueue.add("processTicket", { ticketId: ticket.id }, {
@@ -81,15 +67,9 @@ export function startWatcher(): { stop: () => void } {
           removeOnComplete: true, // Tự xả Ticket khỏi Redis sau khi xong để trống RAM
           removeOnFail: { count: 100 } // Chỉ giữ lại 100 vé lỗi gần nhất để làm Log
         });
-
-        if (ticket.id > maxId) {
-          maxId = ticket.id;
-        }
       }
 
-      // 4. Update cursor
-      await connection.set("last_scanned_ticket_id", maxId);
-      console.log(`[Watcher] Enqueued ${tickets.length} tickets. Updated cursor to ID ${maxId}.`);
+      console.log(`[Watcher] Enqueued ${tickets.length} visible New tickets.`);
 
       consecutiveErrors = 0;
     } catch (error) {
