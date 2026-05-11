@@ -34,10 +34,10 @@ package-lock.json
 .DS_Store
 
 # rule agent
-.cursor
-.codex
-.gemini
-.agent
+.cursor/
+.codex/
+.gemini/
+.agent/
 
 # Python
 python_analyzed_reports/.venv/
