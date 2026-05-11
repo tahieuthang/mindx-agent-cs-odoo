@@ -1,5 +1,5 @@
 {
-  "allocation.html": "Use this when a user reports being unable to enroll a student, the enroll button is not displayed, the enrollment slot is not open or issues related to enrollment being closed, and you have verified that the remaining balance is <= 0.",
+  "allocation.html": "Use this for issues when a user cannot enroll or 'add' a student to a class. Note: 'add student' and 'enroll student' are the same in this context. Use this if the enroll button is hidden, the slot is closed, or enrollment is unavailable,, and you have verified that the remaining balance is <= 0.",
   "contract-price-error.html": "Use this when a user reports that the contract does not display the correct price.",
   "drop-out.html": "Used when users report being unable to create a drop-out ticket.",
   "incorrect-product-pricing.html": "Use this when a user reports an error in their tuition fee or product pricing.",

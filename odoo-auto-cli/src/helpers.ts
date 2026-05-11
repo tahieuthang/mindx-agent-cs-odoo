@@ -155,7 +155,7 @@ export function extractCrmIds(description: string): string[] {
 export function extractPhoneNumbers(description: string): string[] {
   if (!description) return [];
 
-  const matches = description.match(/(?:\+?84|0)[\d\s.-]{8,13}\b/g);
+  const matches = description.match(/(?:\+?84|0)\d{8,13}\b/g);
   if (!matches) return [];
 
   const phones = matches.map(match => {
