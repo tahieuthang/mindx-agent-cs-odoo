@@ -1,8 +1,8 @@
-import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
+import { executeKw, formatOdooMany2One, isBotAssignee } from 'odoo-auto-cli/dist/helpers.js';
 import type { TicketStateType } from "../state.js";
 
 const DEFAULT_STAGE_KEYWORD = "new";
-const DEFAULT_BOT_AUTHOR_KEYWORDS = ["odoobot", "public user"];
+const DEFAULT_BOT_AUTHOR_KEYWORDS = ["odoobot", "hà thanh tùng", "public user"];
 
 function getPreflightStageKeyword(): string {
   return (process.env.PREFLIGHT_STAGE_KEYWORD || DEFAULT_STAGE_KEYWORD).toLowerCase();
@@ -38,15 +38,25 @@ function isChatterPostType(messageType: unknown): boolean {
 
 export async function preflightNode(state: TicketStateType): Promise<Partial<TicketStateType>> {
   const ticketId = state.ticketId;
-  console.log(`\n [Preflight ${ticketId}] Checking stage and chatter messages…`);
+  console.log(`\n [Preflight ${ticketId}] Checking assignee, stage, and chatter messages…`);
 
   const tickets = await executeKw("helpdesk.ticket", "search_read", [
     [[["id", "=", ticketId]]],
-    { fields: ["id", "stage_id"], limit: 1 },
+    { fields: ["id", "stage_id", "user_id"], limit: 1 },
   ]);
 
   if (!tickets || tickets.length === 0) {
     throw new Error(`Ticket #${ticketId} not found in Odoo`);
+  }
+
+  const assignee = tickets[0].user_id as [number, string] | false | undefined;
+  if (!isBotAssignee(assignee)) {
+    const label = formatOdooMany2One(assignee);
+    console.log(`   Skip: assignee is not bot (current: ${label})`);
+    return {
+      preflightSkipped: true,
+      result: `Preflight skip: assignee is not bot (current: ${label})`,
+    };
   }
 
   const stageId = tickets[0].stage_id as [number, string] | false | undefined;

@@ -26,7 +26,7 @@ async function main() {
   const dd = String(current_time.getUTCDate()).padStart(2, '0');
   const mm = String(current_time.getUTCMonth() + 1).padStart(2, '0');
   const yyyy = current_time.getUTCFullYear();
-  
+
   const reportsDir = path.join(currentDir, 'reports');
   if (!fs.existsSync(reportsDir)) {
     fs.mkdirSync(reportsDir, { recursive: true });

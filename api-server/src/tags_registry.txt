@@ -49,3 +49,10 @@ CLASS_STATUS_CHANGE_REQUEST: Request to change class status (e.g., from Rejected
 PERSONAL_QR_CREATION_ISSUE: Cannot find or create personal QR code in CRM for customer payments.
 ENROLLMENT_SLOT_CONFIG_ERROR: System displays incorrect number of enrollment slots for a learning path.
 CLASS_RERUN_REQUEST: Request to re-run a finished class to re-enroll students and mark completion.
+LMS_HOMEWORK_DISPLAY_ISSUE: Homework/assignments not showing or displaying on LMS platform (Denise).
+ATTENDANCE_MARKING_ISSUE: Cannot mark/take attendance for a class session when the teacher is already added to the class.
+CLASS_MANAGEMENT_PERMISSION_GRANT: Request to grant CSL (Center Service Leader) permissions for class division and center management code changes.
+TICK_UNCOMPLETE_REQUEST: Request to mark student status as uncompleted (tick uncomplete) for class transfer or other reasons requiring completion status change.
+ECOUNT_ACCESS_ISSUE: Cannot access Ecount inventory/warehouse modules (e.g., Nhập kho) due to missing permissions or account locks.
+WITHDRAW_STUDENT_ISSUE: Cannot withdraw/unenroll a student from an assigned class.
+CRM_REPORT_DISPLAY_ERROR: CRM reports show outdated/incorrect staff names despite CRM display being correct.

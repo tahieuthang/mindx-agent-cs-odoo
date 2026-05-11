@@ -9,7 +9,7 @@ import { buildGraph } from "./graph.js";
 import { startWatcher } from "./watcher.js";
 import { createApproveRouter } from "./routes/approve.js";
 import { createSlackRouter } from "./routes/slack.js";
-import { closeCheckpointer, getMongoClient } from "./checkpointer.js";
+import { closeCheckpointer } from "./checkpointer.js";
 import { checkRedisReady, ticketQueue, startQueueWorker } from "./queue.js";
 import { startReportWorker, scheduleWeeklyReport } from "./report-queue.js";
 
@@ -40,7 +40,6 @@ async function main() {
   app.get("/ready", async (_req, res) => {
     const checks: Record<string, { ok: boolean; detail?: string }> = {
       redis: { ok: true },
-      mongo: { ok: true },
       odoo: { ok: true },
       agentCli: { ok: true },
     };
@@ -49,16 +48,6 @@ async function main() {
       await checkRedisReady();
     } catch (error) {
       checks.redis = {
-        ok: false,
-        detail: error instanceof Error ? error.message : String(error),
-      };
-    }
-
-    try {
-      const mongoClient = getMongoClient();
-      await mongoClient.db("admin").command({ ping: 1 });
-    } catch (error) {
-      checks.mongo = {
         ok: false,
         detail: error instanceof Error ? error.message : String(error),
       };

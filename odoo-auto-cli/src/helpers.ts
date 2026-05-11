@@ -61,6 +61,61 @@ export async function executeKw(model: string, method: string, args: any[]): Pro
   });
 }
 
+export type OdooMany2One = [number, string] | false;
+
+export type TicketAssignee = {
+  id: number;
+  name: string;
+  user_id?: OdooMany2One;
+};
+
+const DEFAULT_BOT_ASSIGNEE_KEYWORDS = ['odoobot', 'odoo bot', 'bot', 'hà thanh tùng'];
+
+export function getBotUserId(): number | null {
+  const raw = process.env.ODOO_BOT_USER_ID;
+  if (!raw) return null;
+
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+export function getBotAssigneeKeywords(): string[] {
+  const raw = process.env.ODOO_BOT_ASSIGNEE_KEYWORDS;
+  if (!raw) return DEFAULT_BOT_ASSIGNEE_KEYWORDS;
+
+  const keywords = raw
+    .split(',')
+    .map((keyword) => keyword.trim().toLowerCase())
+    .filter(Boolean);
+
+  return keywords.length > 0 ? keywords : DEFAULT_BOT_ASSIGNEE_KEYWORDS;
+}
+
+export function isBotAssignee(assignee: OdooMany2One | undefined): boolean {
+  if (!assignee || !Array.isArray(assignee)) return false;
+
+  const botUserId = getBotUserId();
+  if (botUserId !== null) {
+    return assignee[0] === botUserId;
+  }
+
+  const assigneeName = String(assignee[1] ?? '').toLowerCase();
+  return getBotAssigneeKeywords().some((keyword) => assigneeName.includes(keyword));
+}
+
+export function formatOdooMany2One(value: OdooMany2One | undefined): string {
+  return value && Array.isArray(value) ? `[${value[0]}] ${value[1]}` : '(none)';
+}
+
+export async function getTicketAssignee(ticketId: number): Promise<TicketAssignee | null> {
+  const tickets = await executeKw('helpdesk.ticket', 'search_read', [
+    [[['id', '=', ticketId]]],
+    { fields: ['id', 'name', 'user_id'], limit: 1 },
+  ]) as TicketAssignee[];
+
+  return tickets?.[0] ?? null;
+}
+
 /**
  * Fetch template content from Azure Wiki and extract the HTML block.
  */
@@ -100,7 +155,7 @@ export function extractCrmIds(description: string): string[] {
 export function extractPhoneNumbers(description: string): string[] {
   if (!description) return [];
 
-  const matches = description.match(/(?:\+?84|0)[\d\s.-]{8,13}\b/g);
+  const matches = description.match(/(?:\+?84|0)\d{8,13}\b/g);
   if (!matches) return [];
 
   const phones = matches.map(match => {

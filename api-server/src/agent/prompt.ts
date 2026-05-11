@@ -29,14 +29,14 @@ async function readPromptSources(): Promise<{ runbook: string; templateDescripti
 
 /**
  * Builds a skill manifest by reading only the YAML frontmatter (name + description)
- * from each SKILL.md under .agent/skills/<skill-name>/SKILL.md.
+ * from each SKILL.md under .opencode/skills/<skill-name>/SKILL.md.
  *
  * The Agent CLI has filesystem access and will read the full SKILL.md itself
  * when it decides a skill is needed — we only provide the index here.
  */
 function buildSkillManifest(): string {
   const projectRoot = path.resolve(__dirname, "../../../");
-  const agentSkillsRoot = path.join(projectRoot, ".agent/skills");
+  const agentSkillsRoot = path.join(projectRoot, "opencode/skills");
 
   if (!fs.existsSync(agentSkillsRoot)) return "(none)";
 
@@ -57,7 +57,7 @@ function buildSkillManifest(): string {
     const name = nameMatch?.[1]?.trim() ?? dir;
     const desc = descMatch?.[1]?.trim() ?? "";
 
-    entries.push(`- **${name}**: ${desc}  →  \`.agent/skills/${dir}/SKILL.md\``);
+    entries.push(`- **${name}**: ${desc}  →  \`.opencode/skills/${dir}/SKILL.md\``);
   }
 
   return entries.length > 0 ? entries.join("\n") : "(none)";

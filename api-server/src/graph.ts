@@ -32,7 +32,7 @@ export async function buildGraph() {
     })
     .addEdge("crawl", "analyze")
     .addConditionalEdges("analyze", (state) => {
-      if (tet === 1 || state.confidence < 70 || !state.templateName) {
+      if (state.confidence < 70 || !state.templateName) {
         console.log(`\n[Graph ${state.ticketId}] Early exit: Confidence=${state.confidence}%, Template=${state.templateName}`);
         return "end";
       }
