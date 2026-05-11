@@ -35,6 +35,9 @@ package-lock.json
 
 # rule agent
 .cursor
+.codex
+.gemini
+.agent
 
 # Python
 python_analyzed_reports/.venv/
