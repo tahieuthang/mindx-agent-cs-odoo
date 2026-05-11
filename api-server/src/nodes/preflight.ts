@@ -2,7 +2,7 @@ import { executeKw, formatOdooMany2One, isBotAssignee } from 'odoo-auto-cli/dist
 import type { TicketStateType } from "../state.js";
 
 const DEFAULT_STAGE_KEYWORD = "new";
-const DEFAULT_BOT_AUTHOR_KEYWORDS = ["odoobot", "public user"];
+const DEFAULT_BOT_AUTHOR_KEYWORDS = ["odoobot", "hà thanh tùng", "public user"];
 
 function getPreflightStageKeyword(): string {
   return (process.env.PREFLIGHT_STAGE_KEYWORD || DEFAULT_STAGE_KEYWORD).toLowerCase();

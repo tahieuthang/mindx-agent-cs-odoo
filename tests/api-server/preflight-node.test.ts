@@ -4,6 +4,8 @@ import { executeKw } from 'odoo-auto-cli/dist/helpers.js';
 
 vi.mock("odoo-auto-cli/dist/helpers.js", () => ({
   executeKw: vi.fn(),
+  isBotAssignee: vi.fn().mockReturnValue(true),
+  formatOdooMany2One: vi.fn().mockReturnValue("Bot User"),
 }));
 
 const executeKwMock = vi.mocked(executeKw);

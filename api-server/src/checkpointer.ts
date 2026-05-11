@@ -1,48 +1,40 @@
 // api-server/src/checkpointer.ts
-// MongoDB checkpointer — persists LangGraph state across restarts
+// Redis checkpointer — persists LangGraph state across restarts
 
-import { MongoDBSaver } from "@langchain/langgraph-checkpoint-mongodb";
-import { MongoClient } from "mongodb";
+import { ShallowRedisSaver } from "@langchain/langgraph-checkpoint-redis/shallow";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/api-server";
+const REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
 
-let client: MongoClient | null = null;
-let checkpointer: MongoDBSaver | null = null;
+// TTL for checkpoint keys: default 7 days (604800s). Tickets pending approval
+// longer than TTL will lose their resume state — set higher if your team's SLA requires it.
+const CHECKPOINT_TTL_SECONDS = parseInt(process.env.CHECKPOINT_TTL_SECONDS ?? "604800", 10);
+
+let checkpointer: ShallowRedisSaver | null = null;
 
 /**
- * Initialise (or return existing) MongoDB client + checkpointer.
+ * Initialise (or return existing) Redis checkpointer.
  * Call this once at server startup.
  */
-export async function getCheckpointer(): Promise<MongoDBSaver> {
+export async function getCheckpointer(): Promise<ShallowRedisSaver> {
   if (checkpointer) return checkpointer;
 
-  client = new MongoClient(MONGODB_URI);
-  await client.connect();
-  console.log(">>> MongoDB connected for checkpointer");
-
-  checkpointer = new MongoDBSaver({ client });
+  checkpointer = await ShallowRedisSaver.fromUrl(REDIS_URL, {
+    defaultTTL: CHECKPOINT_TTL_SECONDS,
+  });
+  console.log(`>>> Redis checkpointer ready (TTL: ${CHECKPOINT_TTL_SECONDS}s)`);
   return checkpointer;
 }
 
 /**
- * Get the raw MongoDB client (for direct queries if needed).
- */
-export function getMongoClient(): MongoClient {
-  if (!client) throw new Error("MongoDB client not initialised — call getCheckpointer() first");
-  return client;
-}
-
-/**
- * Gracefully close the MongoDB connection.
+ * Gracefully close the Redis checkpointer connection.
  */
 export async function closeCheckpointer(): Promise<void> {
-  if (client) {
-    await client.close();
-    client = null;
+  if (checkpointer) {
+    await checkpointer.end();
     checkpointer = null;
-    console.log("MongoDB connection closed");
+    console.log("Redis checkpointer connection closed");
   }
 }
