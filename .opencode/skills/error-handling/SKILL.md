@@ -23,5 +23,5 @@ These rules apply to ALL actions and workflows.
 
 Before executing destructive or state-changing operations, ensure you have the required parameters from the user. If they are not specified, ask first:
 
-- Before `pnpm allocation`, ask for `--lead-id` or `--dry-run` if omitted.
+- Before `pnpm allocation`, ask for subcommand and args if omitted: `lead --lead-id <id>` or `phone --phone <n>` (and `--dry-run` if they want a dry run).
 - Before starting a reply flow, ask for `templateFile`.

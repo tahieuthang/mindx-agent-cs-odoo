@@ -4,6 +4,9 @@
   "description": "MindX CRM automation workspace",
   "private": true,
   "packageManager": "pnpm@10.33.3",
+  "volta": {
+    "node": "24.15.0"
+  },
   "scripts": {
     "build": "pnpm -r run build",
     "allocation": "tsx allocation-cli/src/index.ts",
@@ -13,8 +16,7 @@
     "wiki": "tsx wiki-cli/src/index.ts",
     "test": "vitest",
     "test:ci": "vitest run --coverage",
-    "postinstall": "cd python_analyzed_reports && python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt",
-    "generate-report": "cd python_analyzed_reports && ./.venv/bin/python generate_report.py"
+    "generate-report": "tsx automated-reports/generate_report.ts"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

@@ -1,6 +1,8 @@
 # allocation-cli
 
-CLI for updating payment allocations on MindX CRM-V2 via GraphQL. Fetches all payments for a lead and calls the update mutation for each one. Cancelled payments are automatically set to amount 0.
+CLI for MindX CRM payment allocation via GraphQL. For a lead, it loads all payments, resets every payment’s line-item allocations to zero, then reapplies amounts (with cumulative logic across payments). Cancelled or denied payments are forced to zero allocation.
+
+Lookup by phone uses **CRM v2** only (`Lead_getList`); allocation itself supports **v1** and **v2** (`--crm-version`).
 
 ## Setup
 
@@ -10,40 +12,73 @@ pnpm install
 
 ## Usage
 
-Run from this directory:
+From the workspace root:
 
 ```bash
-pnpm allocation [options]
+pnpm allocation <command> [options]
 ```
 
-Or from the workspace root:
+From this package directory:
 
 ```bash
-pnpm allocation [options]
+pnpm v2-all <command> [options]
 ```
 
-## Options
+## Commands
+
+| Command | Description |
+|--------|-------------|
+| `lead` | Allocate using a known CRM **lead ID** |
+| `phone` | Resolve **lead ID** from a phone number (v2), then run the same allocation flow |
+
+### `lead` — allocate by lead ID
+
+```bash
+pnpm allocation lead --lead-id "<LEAD_ID>"
+```
+
+### `phone` — resolve lead, then allocate
+
+```bash
+pnpm allocation phone --phone "<PHONE>"
+```
+
+### Shared options (both commands)
 
 | Option | Required | Description |
-|---|---|---|
-| `--lead-id <leadId>` | Yes | CRM lead ID to process |
-| `--crm-token <token>`| No | Override CRM token (reads from env if omitted) |
-| `--crm-version <v>`  | No | `v1` or `v2` (default: `v2`) |
-| `--dry-run` | No | Print payloads without calling the API |
+|--------|----------|-------------|
+| `--crm-token <token>` | No | Bearer token (default: `CRM_TOKEN` in `.env`) |
+| `--crm-version <v>` | No | `v1` or `v2` (default: `v2`). Phone lookup is always v2. |
+| `--dry-run` | No | Print API payloads only; no mutations |
 
-## Example
+### Examples
 
 ```bash
-pnpm allocation --lead-id "LEAD-ID"
+pnpm allocation lead --lead-id "LEAD-ID"
 
-# Preview without making changes
-pnpm allocation --lead-id "LEAD-ID" --dry-run
+pnpm allocation phone --phone "0901234567"
+
+pnpm allocation lead --lead-id "LEAD-ID" --crm-version v1 --dry-run
 ```
 
-## Structure
+Environment variables are loaded from the workspace root `.env` (via `dotenv` in `allocation.ts`). Optional: `REQUEST_TIMEOUT_MS` (default `30000`).
 
-| File / Folder | Description |
-|---|---|
-| `src/index.ts` | Main CLI entry point — orchestrates the reset and update phases |
-| `src/lib/allocation.ts` | Core allocation logic handling API calls for CRM V1 & V2 |
-| `src/lib/savePrice.ts` | Helper logic for saving price properties |
+## Package layout
+
+| Path | Role |
+|------|------|
+| `src/index.ts` | CLI entry — registers subcommands |
+| `src/commands/` | Commander subcommands (`lead`, `phone`) and shared option helpers |
+| `src/lib/allocation.ts` | GraphQL clients, allocation math, mutations (importable by other packages) |
+| `src/lib/getLeadId.ts` | Resolve lead id by phone (v2) |
+| `src/lib/runAllocationForLead.ts` | Orchestrates reset + update phases for one lead |
+
+## Build
+
+The published binary points at `dist/`. To compile:
+
+```bash
+pnpm --filter allocation-cli build
+```
+
+Other packages (e.g. `odoo-auto-cli`) may import `allocation-cli/dist/lib/*.js` after a build.

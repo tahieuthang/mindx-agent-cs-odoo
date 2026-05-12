@@ -115,7 +115,8 @@ pnpm api-dev
 Run Allocation CLI:
 
 ```bash
-pnpm allocation --lead-id <leadId> [--crm-version v1|v2] [--dry-run]
+pnpm allocation lead --lead-id <leadId> [--crm-version v1|v2] [--dry-run]
+pnpm allocation phone --phone <phone> [--crm-version v1|v2] [--dry-run]
 ```
 
 Run Wiki CLI:

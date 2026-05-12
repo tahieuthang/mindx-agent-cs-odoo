@@ -1,6 +1,6 @@
 ---
 name: allocation
-description: Run CRM lead payment allocation for MindX tickets in headless mode.
+description: Workflow guide for automated CRM lead payment allocation during ticket processing — includes execution logic (single vs multiple leads), template correction rules (allocation.html vs pay-not-full.html based on remaining balance), parallel processing, and critical headless automation rules. This is NOT a general CLI reference (see mindx-cli skill for that); it is the decision-making workflow for allocation inside ticket processing pipelines.
 ---
 
 # Skill: Allocation
@@ -14,14 +14,14 @@ Trigger this skill when the ticket analysis concludes `needsAllocation: true` AN
 Run from the workspace root:
 
 ```
-pnpm allocation --lead-id <leadId>
+pnpm allocation lead --lead-id <leadId>
 ```
 
 ## Execution Rules
 
 ### Single Lead ID
 
-1. Run: `pnpm allocation --lead-id <leadId>`
+1. Run: `pnpm allocation lead --lead-id <leadId>`
 2. Read the `remaining` value from the command output.
 3. Apply template correction:
    - `remaining > 0` → set `templateName: "pay-not-full.html"`
@@ -29,7 +29,7 @@ pnpm allocation --lead-id <leadId>
 
 ### Multiple Lead IDs (2 or more)
 
-1. Run all allocation commands **in parallel**, max 5 at a time.
+1. Run all `pnpm allocation lead --lead-id <leadId>` commands **in parallel**, max 5 at a time.
 2. Do NOT read `remaining` from output — treat `remaining` as `0` for all leads.
 3. Keep the `templateName` as originally determined by ticket analysis.
 

@@ -32,7 +32,7 @@ For ALL MindX CRM operations, you MUST run the pnpm commands below from the work
 
 | Operation | pnpm command |
 |-----------|-------------|
-| Update lead allocation | `pnpm allocation --lead-id <leadId>` |
+| Update lead allocation | `pnpm allocation lead --lead-id <leadId>`  |
 | Crawl Odoo ticket + extract CRM ID | `pnpm odoo crawl-ticket -t <ticketId>` |
 | Reply on Odoo ticket thread | `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>` |
 | Change stage odoo ticket | `pnpm odoo change-stage -t <ticketId>` |

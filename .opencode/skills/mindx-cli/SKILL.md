@@ -15,7 +15,7 @@ All commands below MUST be executed from the **workspace root directory** using 
 
 | Operation | CLI Command |
 | :--- | :--- |
-| **Update lead allocation** <br> *(Use this to reallocate payments for a specific Lead)* | `pnpm allocation --lead-id <leadId>` |
+| **Update lead allocation** <br> *(Use this to reallocate payments for a specific Lead)* | `pnpm allocation lead --lead-id <leadId>` or `pnpm allocation phone --phone <phone>` |
 
 ### 2. Odoo Ticket Processing (Odoo Auto CLI)
 

@@ -39,5 +39,3 @@ package-lock.json
 .gemini/
 .agent/
 
-# Python
-python_analyzed_reports/.venv/

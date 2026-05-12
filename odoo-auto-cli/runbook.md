@@ -23,7 +23,7 @@ This document describes how to use the `odoo-auto-cli` commands for processing O
    - **Other issues:** Any problem that does NOT involve enrollment, pricing errors, or allocation (e.g., UI bugs, login issues, data sync, etc.).
 4. **Confidence check:** Rate your confidence (0–100%) in the classification above. If your confidence is **below 70%**, STOP and report: "I'm not confident enough to classify this ticket (confidence: X%). Please review and instruct me." Do NOT proceed with allocation or reply.
 5. **Only if the issue is Allocation-related AND a CRM ID was found:**
-   - Don't ask the user: execute `pnpm allocation --lead-id <id>` immediately.
+   - Don't ask the user: execute `pnpm allocation lead --lead-id <id>` immediately.
 6. **If a CRM ID was found but the issue is NOT Allocation-related:**
    - Report: "CRM ID found: `<id>`, but this ticket is about `<issue summary>`, not an allocation/pricing problem. Skipping allocation."
    - Proceed to propose a reply template instead (Flow 2).

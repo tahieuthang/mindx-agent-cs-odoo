@@ -4,7 +4,7 @@ This document describes how the AI Agent classifies cases for Odoo Helpdesk tick
 
 ## Action 1: Allocation
 **When to trigger:** The description mentions "không enroll được", "không hiển thị enroll", "không phân bổ được", "lỗi phân bổ", "allocation failed", "not enrolled", "học phí khóa học bị sai", "sai giá sản phẩm", "sai giá".
-**Rule:** You MUST execute the allocation command (`pnpm allocation --lead-id <CRM_ID>`) using your bash tool. After the command completes successfully, output `needsAllocation: true` in your final JSON.
+**Rule:** You MUST execute the allocation command (`pnpm allocation lead --lead-id <CRM_ID>`) using your bash tool. After the command completes successfully, output `needsAllocation: true` in your final JSON.
 
 ## Action 2: Reply Email (Template)
 **When to trigger:** We have an HTML template that matches the customer's problem.
