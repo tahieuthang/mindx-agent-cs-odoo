@@ -15,14 +15,18 @@ const GET_LEAD_ID = `
 
 /**
  * Fetch CRM Lead ID by Phone Number using GraphQL API v2.
+ * @param crmToken — optional override; defaults to CRM_TOKEN from the environment
  */
-export async function getLeadIdByPhone(phoneNumber: string): Promise<string | null> {
-  const crmToken = readCrmToken();
+export async function getLeadIdByPhone(
+  phoneNumber: string,
+  crmToken?: string
+): Promise<string | null> {
+  const token = crmToken ?? readCrmToken();
 
   const response = await axios.post(
     endpoint,
     { operationName: "Lead_getList", query: GET_LEAD_ID, variables: { query: { phoneNumber } } },
-    { headers: buildHeaders(crmToken, "v2"), timeout: REQUEST_TIMEOUT_MS }
+    { headers: buildHeaders(token, "v2"), timeout: REQUEST_TIMEOUT_MS }
   );
 
   const result = response.data;

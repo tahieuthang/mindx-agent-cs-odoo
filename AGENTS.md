@@ -9,7 +9,8 @@ pnpm api-prod             # run built output (node dist/index.js)
 pnpm build                # tsc all packages
 pnpm test                 # vitest watch mode
 pnpm test:ci              # vitest run --coverage
-pnpm allocation --lead-id <id>   # CRM payment allocation CLI
+pnpm allocation lead --lead-id <id>   # CRM payment allocation by lead ID
+pnpm allocation phone --phone <n>   # resolve lead by phone (v2), then allocate
 pnpm wiki query -t "<name>"      # Azure Wiki template lookup
 pnpm odoo crawl-ticket -t <id>   # Odoo XML-RPC CLI
 ```
