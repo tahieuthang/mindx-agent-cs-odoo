@@ -14,13 +14,14 @@ const GET_LEAD_ID = `
 `;
 
 /**
- * Fetch CRM Lead ID by Phone Number using GraphQL API v2.
+ * Fetch all CRM lead IDs for a phone number (GraphQL v2, `Lead_getList`).
+ * Order preserved; duplicate ids from the API are removed.
  * @param crmToken — optional override; defaults to CRM_TOKEN from the environment
  */
-export async function getLeadIdByPhone(
+export async function getLeadIdsByPhone(
   phoneNumber: string,
   crmToken?: string
-): Promise<string | null> {
+): Promise<string[]> {
   const token = crmToken ?? readCrmToken();
 
   const response = await axios.post(
@@ -34,11 +35,28 @@ export async function getLeadIdByPhone(
     throw new Error(`GraphQL error: ${JSON.stringify(result.errors)}`);
   }
 
-  const leads = result.data?.Lead_getList?.data;
+  const leads = result.data?.Lead_getList?.data as { id: string }[] | undefined;
   if (!leads || leads.length === 0) {
+    return [];
+  }
+
+  const ids = leads.map((l) => l.id);
+  return [...new Set(ids)];
+}
+
+/**
+ * First matching CRM lead ID for a phone number (GraphQL v2).
+ * Prefer {@link getLeadIdsByPhone} when you need every lead for that phone.
+ * @param crmToken — optional override; defaults to CRM_TOKEN from the environment
+ */
+export async function getLeadIdByPhone(
+  phoneNumber: string,
+  crmToken?: string
+): Promise<string | null> {
+  const ids = await getLeadIdsByPhone(phoneNumber, crmToken);
+  if (ids.length === 0) {
     console.log(`Lead not found for phoneNumber: ${phoneNumber}`);
     return null;
   }
-
-  return leads[0].id;
+  return ids[0] ?? null;
 }

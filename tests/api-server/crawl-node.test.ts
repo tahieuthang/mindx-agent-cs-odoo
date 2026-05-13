@@ -1,7 +1,7 @@
 import { crawlNode } from "../../api-server/src/nodes/crawl.js";
 import { executeKw, extractCrmIds, stripHtml } from 'odoo-auto-cli/dist/helpers.js';
 
-const getLeadIdByPhoneMock = vi.hoisted(() => vi.fn());
+const getLeadIdsByPhoneMock = vi.hoisted(() => vi.fn());
 
 vi.mock("odoo-auto-cli/dist/helpers.js", () => ({
   executeKw: vi.fn(),
@@ -10,7 +10,7 @@ vi.mock("odoo-auto-cli/dist/helpers.js", () => ({
   extractPhoneNumbers: vi.fn().mockReturnValue([]),
 }));
 vi.mock("allocation-cli/dist/lib/getLeadId.js", () => ({
-  getLeadIdByPhone: getLeadIdByPhoneMock,
+  getLeadIdsByPhone: getLeadIdsByPhoneMock,
 }));
 
 const executeKwMock = vi.mocked(executeKw);
@@ -54,7 +54,7 @@ describe("crawlNode", () => {
     extractCrmIdsMock.mockReturnValue([]);
     const helpers = await import("odoo-auto-cli/dist/helpers.js");
     vi.mocked(helpers.extractPhoneNumbers).mockReturnValue(["+84991234567"]);
-    getLeadIdByPhoneMock.mockRejectedValue(new Error("crm timeout"));
+    getLeadIdsByPhoneMock.mockRejectedValue(new Error("crm timeout"));
 
     const result = await crawlNode({ ticketId: 103 } as any);
 

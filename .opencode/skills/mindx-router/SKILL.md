@@ -1,11 +1,9 @@
 ---
 name: mindx-crm-router
-description: Use this skill to manage email, CRM, handle Odoo tickets, and run pnpm CLI commands related to the MindX system.
+description: Trigger this skill ONLY when the user explicitly requests PROCESSING a specific Odoo ticket.
 ---
 
 # MindX CRM — Agent Instructions (Router)
-
-Welcome to the MindX CRM Agent Workspace. Your primary duty is to help the user manage emails and CRM tasks through CLI commands.
 
 ## Workflow Routing
 

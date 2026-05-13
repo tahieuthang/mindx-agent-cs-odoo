@@ -29,7 +29,7 @@ pnpm v2-all <command> [options]
 | Command | Description |
 |--------|-------------|
 | `lead` | Allocate using a known CRM **lead ID** |
-| `phone` | Resolve **lead ID** from a phone number (v2), then run the same allocation flow |
+| `phone` | Resolve **all lead IDs** for a phone number (v2), then run allocation **once per lead** (sequential). If one lead fails, others still run; exit code is non-zero if any failed. |
 
 ### `lead` — allocate by lead ID
 
@@ -37,7 +37,9 @@ pnpm v2-all <command> [options]
 pnpm allocation lead --lead-id "<LEAD_ID>"
 ```
 
-### `phone` — resolve lead, then allocate
+### `phone` — resolve lead(s), then allocate each
+
+One phone can match **multiple** leads in CRM. This command lists every distinct lead id returned by `Lead_getList`, then runs the same reset + allocate flow **for each id in order**.
 
 ```bash
 pnpm allocation phone --phone "<PHONE>"
@@ -70,7 +72,7 @@ Environment variables are loaded from the workspace root `.env` (via `dotenv` in
 | `src/index.ts` | CLI entry — registers subcommands |
 | `src/commands/` | Commander subcommands (`lead`, `phone`) and shared option helpers |
 | `src/lib/allocation.ts` | GraphQL clients, allocation math, mutations (importable by other packages) |
-| `src/lib/getLeadId.ts` | Resolve lead id by phone (v2) |
+| `src/lib/getLeadId.ts` | `getLeadIdsByPhone` / `getLeadIdByPhone` (first id only — used by crawl helpers) |
 | `src/lib/runAllocationForLead.ts` | Orchestrates reset + update phases for one lead |
 
 ## Build

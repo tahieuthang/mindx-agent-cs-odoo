@@ -1,13 +1,9 @@
 ---
 name: allocation
-description: Workflow guide for automated CRM lead payment allocation during ticket processing — includes execution logic (single vs multiple leads), template correction rules (allocation.html vs pay-not-full.html based on remaining balance), parallel processing, and critical headless automation rules. This is NOT a general CLI reference (see mindx-cli skill for that); it is the decision-making workflow for allocation inside ticket processing pipelines.
+description: Trigger this skill when the context contains a JSON analysis result (with fields: needsAllocation, templateName, confidence, reasoning, summary, trendTags) where `needsAllocation` is true AND one or more CRM Lead IDs were extracted from the Odoo support ticket.
 ---
 
 # Skill: Allocation
-
-## When to Use
-
-Trigger this skill when the ticket analysis concludes `needsAllocation: true` AND one or more CRM Lead ID(s) are present in the ticket.
 
 ## Command
 

@@ -2,7 +2,7 @@
 // Node 1: Crawl ticket content from Odoo and extract CRM ID
 
 import { executeKw, extractCrmIds, extractPhoneNumbers, stripHtml } from 'odoo-auto-cli/dist/helpers.js';
-import { getLeadIdByPhone } from 'allocation-cli/dist/lib/getLeadId.js';
+import { getLeadIdsByPhone } from 'allocation-cli/dist/lib/getLeadId.js';
 import type { TicketStateType } from "../state.js";
 
 /**
@@ -10,7 +10,7 @@ import type { TicketStateType } from "../state.js";
  *
  * - Fetches ticket by ID using `executeKw`
  * - Strips HTML from description
- * - Extracts CRM Lead ID if present
+ * - Resolves CRM lead IDs from phone numbers in the description (all leads per phone via `getLeadIdsByPhone`)
  */
 export async function crawlNode(
   state: TicketStateType,
@@ -37,9 +37,11 @@ export async function crawlNode(
   const phoneNumbers = extractPhoneNumbers(rawDescription);
   for (const crmPhone of phoneNumbers) {
     try {
-      const id = await getLeadIdByPhone(crmPhone);
-      if (id && !crmIds.includes(id)) {
-        crmIds.push(id);
+      const ids = await getLeadIdsByPhone(crmPhone);
+      for (const id of ids) {
+        if (!crmIds.includes(id)) {
+          crmIds.push(id);
+        }
       }
     } catch (err: unknown) {
       console.error(`   >>> Failed to fetch CRM lead for phone ${crmPhone}:`, err);
