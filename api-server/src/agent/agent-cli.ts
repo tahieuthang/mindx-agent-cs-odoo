@@ -11,8 +11,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const AGENT_TIMEOUT_MS = 300000; // 5m timeout (increased for headless execution)
-const AGENT_NAME = process.env.AGENT_NAME || "agent";
-const MODEL = process.env.MODEL || "gpt-5.4";
+const AGENT_NAME = process.env.AGENT_NAME || "opencode";
+const MODEL = process.env.MODEL || "";
 
 /**
  * Executes a local CLI agent completely headless without relying on OpenAI APIs.
@@ -59,8 +59,8 @@ export async function callAgentHeadless(odooContent: string): Promise<string> {
       AGENT_NAME === "codex"
         ? ["exec", "--output-schema", schemaPath, "-"]
         : AGENT_NAME === "opencode"
-        ? ["run", "--dangerously-skip-permissions", prompt]
-        : ["--force", "--output-format", "stream-json", "-p", prompt];
+          ? ["run", "--dangerously-skip-permissions", prompt]
+          : ["--force", "--output-format", "stream-json", "-p", prompt];
 
     console.log(`\n[Agent CLI] Spawning ${AGENT_NAME} in headless mode...`);
 

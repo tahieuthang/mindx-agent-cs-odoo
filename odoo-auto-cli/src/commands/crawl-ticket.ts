@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 import { executeKw, extractCrmIds, extractPhoneNumbers, stripHtml } from '../helpers.js';
-import { getLeadIdByPhone } from 'allocation-cli/dist/lib/getLeadId.js';
+import { getLeadIdsByPhone } from 'allocation-cli/dist/lib/getLeadId.js';
 
 export function register(program: Command) {
   program
@@ -44,11 +44,13 @@ export function register(program: Command) {
           console.log(`\nCRM Phones found: ${crmPhones.join(', ')}`);
           for (const phone of crmPhones) {
             try {
-              const id = await getLeadIdByPhone(phone);
-              if (id) {
-                console.log(`CRM ID from Phone ${phone}: ${id}`);
-                if (!crmIds.includes(id)) {
-                  crmIds.push(id);
+              const ids = await getLeadIdsByPhone(phone);
+              if (ids.length > 0) {
+                console.log(`CRM ID(s) from Phone ${phone}: ${ids.join(', ')}`);
+                for (const id of ids) {
+                  if (!crmIds.includes(id)) {
+                    crmIds.push(id);
+                  }
                 }
               }
             } catch (err: any) {

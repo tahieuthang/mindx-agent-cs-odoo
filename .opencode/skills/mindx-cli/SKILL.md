@@ -1,6 +1,6 @@
 ---
 name: mindx-cli
-description: A comprehensive skill containing all CLI commands for the MindX CRM system, including Odoo Ticket processing, payment Allocation, and Wiki management. The Agent reads this skill to know exactly which commands to run.
+description: A comprehensive skill containing all CLI commands for the MindX CRM system, including Odoo Ticket processing, payment Allocation, and Wiki management. The Agent reads this skill to know exactly which commands to run. Do NOT use this skill if the prompt/context contains structured ticket analysis fields such as `needsAllocation`, `templateName`, `confidence`, `reasoning`, `summary`, or `trendTags`.
 ---
 
 # MindX CLI Reference
