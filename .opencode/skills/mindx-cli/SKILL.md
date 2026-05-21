@@ -24,6 +24,7 @@ All commands below MUST be executed from the **workspace root directory** using 
 | **Crawl Ticket** <br> *(Read ticket content and extract CRM ID)* | `pnpm odoo crawl-ticket -t <ticketId>` |
 | **Reply Ticket** <br> *(Send a reply to the ticket thread based on an email template)* | `pnpm odoo reply-ticket -t <ticketId> --template <templateFile>` |
 | **Resolve Ticket** <br> *(Change the ticket status to "Đã xử lý")* | `pnpm odoo resolve-ticket -t <ticketId>` |
+| **Note Ticket** <br> *(Add an internal note to the ticket thread)* | `pnpm odoo note-ticket -t <ticketId> -m "<message>"` |
 
 ### 3. Azure Wiki Management (Wiki CLI)
 
