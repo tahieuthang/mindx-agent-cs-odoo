@@ -36,7 +36,7 @@ async function readPromptSources(): Promise<{ runbook: string; templateDescripti
  */
 function buildSkillManifest(): string {
   const projectRoot = path.resolve(__dirname, "../../../");
-  const agentSkillsRoot = path.join(projectRoot, "opencode/skills");
+  const agentSkillsRoot = path.join(projectRoot, ".opencode/skills");
 
   if (!fs.existsSync(agentSkillsRoot)) return "(none)";
 
