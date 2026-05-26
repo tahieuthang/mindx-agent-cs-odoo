@@ -65,6 +65,9 @@ importers:
       ioredis:
         specifier: ^5.10.1
         version: 5.10.1
+      live-data-fetcher:
+        specifier: workspace:*
+        version: link:../live-data-fetcher
       odoo-auto-cli:
         specifier: workspace:*
         version: link:../odoo-auto-cli
@@ -75,6 +78,22 @@ importers:
       '@types/express':
         specifier: ^5.0.0
         version: 5.0.6
+
+  live-data-fetcher:
+    dependencies:
+      commander:
+        specifier: ^14.0.3
+        version: 14.0.3
+    devDependencies:
+      '@types/node':
+        specifier: ^25.6.0
+        version: 25.6.0
+      tsx:
+        specifier: ^4.19.3
+        version: 4.21.0
+      typescript:
+        specifier: ^6.0.2
+        version: 6.0.3
 
   odoo-auto-cli:
     dependencies:
@@ -87,6 +106,9 @@ importers:
       dotenv:
         specifier: ^17.3.1
         version: 17.4.0
+      live-data-fetcher:
+        specifier: workspace:*
+        version: link:../live-data-fetcher
       odoo-xmlrpc:
         specifier: ^1.0.8
         version: 1.0.8

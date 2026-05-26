@@ -1,5 +1,7 @@
+
 packages:
   - 'allocation-cli'
   - 'odoo-auto-cli'
   - 'api-server'
   - 'wiki-cli'
+  - 'live-data-fetcher'
