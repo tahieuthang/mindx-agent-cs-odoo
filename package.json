@@ -16,7 +16,9 @@
     "wiki": "tsx wiki-cli/src/index.ts",
     "test": "vitest",
     "test:ci": "vitest run --coverage",
-    "generate-report": "tsx automated-reports/generate_report.ts"
+    "generate-report": "tsx automated-reports/generate_report.ts",
+    "webhook-dev": "tsx webhook-executor/src/index.ts",
+    "webhook-prod": "node webhook-executor/dist/index.js"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

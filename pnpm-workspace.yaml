@@ -4,4 +4,8 @@ packages:
   - 'odoo-auto-cli'
   - 'api-server'
   - 'wiki-cli'
+<<<<<<< HEAD
   - 'live-data-fetcher'
+=======
+  - 'webhook-executor'
+>>>>>>> fa4379ede040279bae676834e4b0e3dfbb111a80

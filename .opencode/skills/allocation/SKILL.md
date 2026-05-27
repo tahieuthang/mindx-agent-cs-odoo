@@ -1,6 +1,6 @@
 ---
 name: allocation
-description: Trigger this skill when the context contains a JSON analysis result (with fields: needsAllocation, templateName, confidence, reasoning, summary, trendTags) where `needsAllocation` is true AND one or more CRM Lead IDs were extracted from the Odoo support ticket.
+description: Trigger this skill when analyzing a ticket and you determine that allocation is needed based on ticket content (e.g., enrollment issues, remaining balance problems) AND one or more CRM Lead IDs are present in the ticket.
 ---
 
 # Skill: Allocation
