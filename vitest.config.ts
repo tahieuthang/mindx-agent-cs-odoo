@@ -9,6 +9,7 @@ export default defineConfig({
       "odoo-auto-cli": path.resolve(__dirname, "./odoo-auto-cli"),
       "allocation-cli": path.resolve(__dirname, "./allocation-cli"),
       "api-server": path.resolve(__dirname, "./api-server"),
+      "live-data-fetcher": path.resolve(__dirname, "./live-data-fetcher"),
       "@langchain/langgraph": path.resolve(__dirname, "./api-server/node_modules/@langchain/langgraph"),
       "@langchain/openai": path.resolve(__dirname, "./api-server/node_modules/@langchain/openai")
     }

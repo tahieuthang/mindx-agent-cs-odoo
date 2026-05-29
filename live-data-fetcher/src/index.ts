@@ -2,6 +2,8 @@
 import { Command } from 'commander';
 import { getFakeTicketById, getAllFakeTickets } from './data.js';
 
+import { fileURLToPath } from 'url';
+
 const program = new Command();
 
 program
@@ -14,11 +16,11 @@ program
   .description('Fetch a fake ticket by ID')
   .requiredOption('-i, --id <number>', 'Ticket ID to fetch')
   .action((options: any) => {
-    const ticketId = parseInt(options.id, 10);
-    if (isNaN(ticketId)) {
-      console.error('Error: Ticket ID must be a number.');
+    if (!/^\d+$/.test(options.id)) {
+      console.error('Error: Ticket ID must be a valid positive integer.');
       process.exit(1);
     }
+    const ticketId = parseInt(options.id, 10);
     
     const ticket = getFakeTicketById(ticketId);
     if (!ticket) {
@@ -37,4 +39,24 @@ program
     console.log(JSON.stringify(tickets, null, 2));
   });
 
-program.parse();
+export async function getStudentContext(leadId: string): Promise<string> {
+  if (process.env.USE_MOCK_DATA === 'true') {
+    const tickets = getAllFakeTickets();
+    const ticket = tickets.find(t => t.crmLeadId === leadId);
+    return ticket?.studentContext || `Mock context for lead ${leadId} not found.`;
+  }
+  return `Production context for lead ${leadId}`;
+}
+
+// Only parse arguments if run as CLI directly
+let isMain = false;
+if (process.argv[1]) {
+  try {
+    isMain = fileURLToPath(import.meta.url) === process.argv[1];
+  } catch {
+    // ignore
+  }
+}
+if (isMain || process.argv[1]?.endsWith('live-data')) {
+  program.parse();
+}

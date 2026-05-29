@@ -3,6 +3,7 @@ import { TicketState } from "./state.js";
 import { getCheckpointer } from "./checkpointer.js";
 import { preflightNode } from "./nodes/preflight.js";
 import { crawlNode } from "./nodes/crawl.js";
+import { contextInjectorNode } from "./nodes/contextInjector.js";
 import { analyzeNode } from "./nodes/analyze.js";
 // autoAllocationNode removed — allocation is now handled by the headless Agent CLI
 import { humanCheck } from "./nodes/humanCheck.js";
@@ -18,6 +19,7 @@ export async function buildGraph() {
   const builder = new StateGraph(TicketState)
     .addNode("preflight", preflightNode)
     .addNode("crawl", crawlNode)
+    .addNode("context_injector", contextInjectorNode)
     .addNode("analyze", analyzeNode)
     .addNode("notify_slack", notifySlackNode)
     .addNode("mark_in_progress", markInProgressNode)
@@ -30,7 +32,8 @@ export async function buildGraph() {
       end: END,
       crawl: "crawl",
     })
-    .addEdge("crawl", "analyze")
+    .addEdge("crawl", "context_injector")
+    .addEdge("context_injector", "analyze")
     .addConditionalEdges("analyze", (state) => {
       if (state.confidence < 70 || !state.templateName) {
         console.log(`\n[Graph ${state.ticketId}] Early exit: Confidence=${state.confidence}%, Template=${state.templateName}`);

@@ -6,3 +6,4 @@ packages:
   - 'wiki-cli'
   - 'live-data-fetcher'
   - 'webhook-executor'
+  - 'automated-reports'

@@ -56,3 +56,4 @@ TICK_UNCOMPLETE_REQUEST: Request to mark student status as uncompleted (tick unc
 ECOUNT_ACCESS_ISSUE: Cannot access Ecount inventory/warehouse modules (e.g., Nhập kho) due to missing permissions or account locks.
 WITHDRAW_STUDENT_ISSUE: Cannot withdraw/unenroll a student from an assigned class.
 CRM_REPORT_DISPLAY_ERROR: CRM reports show outdated/incorrect staff names despite CRM display being correct.
+CLASS_SCHEDULE_CHANGE_REQUEST: Request to change/reschedule class start date or schedule on LMS platform.

@@ -21,11 +21,48 @@ const REQUEST_TIMEOUT_MS = parseInt(process.env.REQUEST_TIMEOUT_MS || "30000", 1
 
 let connection: any = null;
 
+export function logMockMutation(type: string, targetId: any, payload: any) {
+  try {
+    const logFilePath = '/home/tunglam/mindx-agent-cs-odoo/logs/mock_mutations.json';
+    const logDir = path.dirname(logFilePath);
+    if (!fs.existsSync(logDir)) {
+      fs.mkdirSync(logDir, { recursive: true });
+    }
+    let logs: any[] = [];
+    if (fs.existsSync(logFilePath)) {
+      try {
+        const content = fs.readFileSync(logFilePath, 'utf8');
+        logs = JSON.parse(content);
+        if (!Array.isArray(logs)) logs = [];
+      } catch (e) {
+        logs = [];
+      }
+    }
+    logs.push({
+      timestamp: new Date().toISOString(),
+      type,
+      targetId,
+      payload
+    });
+    fs.writeFileSync(logFilePath, JSON.stringify(logs, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Failed to write mock mutation log:', err);
+  }
+}
+
 /**
  * Connect to Odoo and return the connection instance.
  * Reuses existing connection if already established.
  */
 export async function connectOdoo(): Promise<any> {
+  console.log(`[DEBUG connectOdoo] USE_MOCK_DATA = '${process.env.USE_MOCK_DATA}'`);
+  if (process.env.USE_MOCK_DATA === 'true') {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error("CRITICAL SAFETY ERROR: USE_MOCK_DATA cannot be enabled in production environments!");
+    }
+    return { execute_kw: () => {} };
+  }
+
   if (connection) return connection;
 
   const conn = new odoo(config);
@@ -46,6 +83,51 @@ export async function connectOdoo(): Promise<any> {
  * Promisified wrapper around conn.execute_kw.
  */
 export async function executeKw(model: string, method: string, args: any[]): Promise<any> {
+  if (process.env.USE_MOCK_DATA === 'true') {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error("CRITICAL SAFETY ERROR: USE_MOCK_DATA cannot be enabled in production environments!");
+    }
+    console.log(`[MOCK ODOO] executeKw ${model}.${method}`);
+    if (model === 'helpdesk.ticket' && method === 'search_read') {
+      const flatArgs = args.flat(Infinity);
+      const idIdx = flatArgs.indexOf('id');
+      const ticketId = idIdx !== -1 && idIdx + 2 < flatArgs.length ? flatArgs[idIdx + 2] : null;
+      // @ts-ignore
+      const { getAllFakeTickets, getFakeTicketById } = await import('live-data-fetcher/dist/data.js');
+      if (ticketId) {
+        const ticket = getFakeTicketById(ticketId);
+        if (ticket) return [{ ...ticket, stage_id: [1, 'New'], user_id: [2, 'OdooBot'] }];
+        return [];
+      } else {
+        return getAllFakeTickets().map((t: any) => ({ ...t, stage_id: [1, 'New'], user_id: [2, 'OdooBot'] }));
+      }
+    }
+    if (model === 'mail.message' && method === 'search_read') {
+      return [{ id: 1, author_id: [2, 'OdooBot'], message_type: 'comment' }];
+    }
+    if (method === 'write') {
+      let ticketId: any = null;
+      if (args && args[0]) {
+        ticketId = Array.isArray(args[0][0]) ? args[0][0][0] : args[0][0];
+      }
+      logMockMutation('odoo_write', ticketId, { model, args });
+      return true;
+    }
+    if (model === 'mail.compose.message' && method === 'create') {
+      logMockMutation('odoo_mail_compose_create', null, { model, args });
+      return 999;
+    }
+    if (model === 'mail.compose.message' && method === 'action_send_mail') {
+      logMockMutation('odoo_mail_compose_send', args[0]?.[0]?.[0] || args[0]?.[0], { model, args });
+      return true;
+    }
+    if (method === 'message_post') {
+      logMockMutation('odoo_message_post', null, { model, args });
+      return true;
+    }
+    return [];
+  }
+
   const conn = await connectOdoo();
 
   return new Promise((resolve, reject) => {

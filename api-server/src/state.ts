@@ -21,6 +21,7 @@ export const TicketState = Annotation.Root({
   result: Annotation<string>,
   agentSummary: Annotation<string>,
   trendTags: Annotation<string[]>,
+  studentContext: Annotation<string | undefined>,
 });
 
 export type TicketStateType = typeof TicketState.State;
